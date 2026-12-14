@@ -54,7 +54,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 16px 28px;
+    padding: 10px 24px;
   }
   .brand {
     display: flex;
@@ -123,18 +123,18 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 8px 24px 12px;
+    padding: 4px 20px 8px;
     min-height: 0;
   }
   .slide {
     display: none;
-    width: min(980px, 100%);
-    max-height: calc(100vh - 140px);
+    width: min(1180px, 94vw);
+    max-height: calc(100vh - 118px);
     overflow: auto;
     background: var(--panel);
     border: 1px solid rgba(255, 255, 255, 0.65);
-    border-radius: 22px;
-    padding: 40px 44px 36px;
+    border-radius: 20px;
+    padding: 28px 36px 24px;
     box-shadow: var(--shadow);
     backdrop-filter: blur(10px);
   }
@@ -153,7 +153,7 @@
     text-transform: uppercase;
     letter-spacing: 0.12em;
     color: var(--accent);
-    margin: 0 0 12px;
+    margin: 0 0 8px;
   }
   .eyebrow::before {
     content: "";
@@ -163,18 +163,18 @@
     border-radius: 2px;
   }
   h1 {
-    font-size: clamp(24px, 3vw, 32px);
+    font-size: clamp(26px, 2.8vw, 32px);
     line-height: 1.2;
     letter-spacing: -0.025em;
-    margin: 0 0 14px;
+    margin: 0 0 12px;
     font-weight: 700;
   }
   .lead {
-    font-size: 16.5px;
+    font-size: 17px;
     line-height: 1.5;
     color: var(--muted);
-    margin: 0 0 24px;
-    max-width: 48em;
+    margin: 0 0 16px;
+    max-width: 52em;
   }
 
   ul.clean {
@@ -184,9 +184,9 @@
   }
   ul.clean li {
     position: relative;
-    padding: 11px 0 11px 0;
+    padding: 10px 0;
     border-top: 1px solid var(--line);
-    font-size: 16px;
+    font-size: 16.5px;
     line-height: 1.45;
   }
   ul.clean li:first-child { border-top: none; padding-top: 2px; }
@@ -195,20 +195,20 @@
   .grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    margin-top: 4px;
+    gap: 10px;
+    margin-top: 2px;
   }
   .grid.two { grid-template-columns: 1fr 1fr; }
-  @media (max-width: 820px) {
+  @media (max-width: 900px) {
     .grid, .grid.two { grid-template-columns: 1fr; }
-    .slide { padding: 28px 22px; border-radius: 16px; }
+    .slide { padding: 22px 18px; border-radius: 16px; overflow: auto; }
   }
 
   .card {
     background: var(--panel-solid);
     border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 16px 16px 14px;
+    border-radius: 12px;
+    padding: 12px 13px 11px;
     transition: border-color 160ms ease, transform 160ms ease;
   }
   .card:hover { border-color: rgba(15, 110, 86, 0.35); transform: translateY(-1px); }
@@ -221,34 +221,34 @@
     margin: 0 0 6px;
   }
   .card h3 {
-    margin: 0 0 6px;
+    margin: 0 0 5px;
     font-size: 16px;
     font-weight: 650;
     letter-spacing: -0.01em;
   }
   .card p {
     margin: 0;
-    font-size: 13.5px;
+    font-size: 14px;
     line-height: 1.45;
     color: var(--muted);
   }
 
   .stat-row {
     display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin: 0 0 18px;
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin: 0 0 12px;
   }
   .stat {
     background: var(--accent-soft);
     border: 1px solid rgba(15, 110, 86, 0.22);
-    border-radius: 14px;
-    padding: 12px 14px;
-    min-width: 118px;
-    flex: 1 1 118px;
+    border-radius: 12px;
+    padding: 10px 12px;
+    min-width: 0;
+    flex: 1 1 0;
   }
   .stat .n {
-    font-size: 34px;
+    font-size: 32px;
     line-height: 1;
     font-weight: 700;
     color: var(--stat);
@@ -256,10 +256,10 @@
   }
   .stat .l {
     margin-top: 4px;
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 600;
     color: var(--muted);
-    max-width: 11em;
+    line-height: 1.3;
   }
   .stat.warm {
     background: var(--accent-2-soft);
@@ -269,31 +269,36 @@
 
   .howto {
     display: grid;
+    grid-template-columns: repeat(3, 1fr);
     gap: 10px;
+  }
+  @media (max-width: 900px) {
+    .howto { grid-template-columns: 1fr; }
+    .stat-row { flex-wrap: wrap; }
   }
   .step {
     display: grid;
-    grid-template-columns: 36px 1fr;
-    gap: 12px;
+    grid-template-columns: 32px 1fr;
+    gap: 10px;
     align-items: start;
     background: var(--panel-solid);
     border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 12px 14px;
+    border-radius: 12px;
+    padding: 11px 12px;
   }
   .step .num {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
     display: grid;
     place-items: center;
     background: var(--accent);
     color: #f7fffb;
     font-weight: 700;
-    font-size: 14px;
+    font-size: 13px;
   }
-  .step h3 { margin: 2px 0 4px; font-size: 15px; }
-  .step p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.4; }
+  .step h3 { margin: 1px 0 4px; font-size: 15.5px; }
+  .step p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.4; }
 
   .flow {
     display: flex;
@@ -306,8 +311,8 @@
     background: var(--panel-solid);
     border: 1px solid var(--line);
     border-radius: 999px;
-    padding: 8px 13px;
-    font-size: 13px;
+    padding: 9px 14px;
+    font-size: 14px;
     font-weight: 600;
     white-space: nowrap;
   }
@@ -338,7 +343,7 @@
     align-items: center;
     justify-content: center;
     gap: 12px;
-    padding: 10px 20px 20px;
+    padding: 6px 20px 14px;
   }
   .nav button {
     appearance: none;
@@ -394,7 +399,7 @@
     <p class="lead">Marketing teams had AI, but not the layer that manages work, writes the brief, validates the pack, and records human approval. That is what 3D Playground is for.</p>
     <div class="stat-row">
       <div class="stat"><div class="n">72%</div><div class="l">autoprompt success — no manual prompt</div></div>
-      <div class="stat warm"><div class="n">4×</div><div class="l">efficiency vs Photoshop-heavy path</div></div>
+      <div class="stat warm"><div class="n">2×</div><div class="l">efficiency vs manual-intense process</div></div>
       <div class="stat"><div class="n">~1.6×</div><div class="l">iterations per image now</div></div>
       <div class="stat warm"><div class="n">~0</div><div class="l">human error on naming / pack specs</div></div>
     </div>
@@ -402,7 +407,7 @@
       <div class="card"><div class="kicker">Ops</div><h3>Task management</h3><p>One interface for ready work, assignment, and active / completed — instead of hunting trackers and folders.</p></div>
       <div class="card"><div class="kicker">Intelligence</div><h3>Prompt compiler</h3><p>Runtime prompts from product metadata — no AI writes the brief. <strong>72% autoprompt success</strong> without a manual prompt.</p></div>
       <div class="card"><div class="kicker">Memory</div><h3>Knowledge base + Prompt DB</h3><p>Shared Universal templates, rate &amp; approve history, and learning that survives the chat window.</p></div>
-      <div class="card"><div class="kicker">Cost &amp; time</div><h3>Less Photoshop · faster lead time</h3><p><strong>4× efficiency</strong> by avoiding Photoshop for rename / resize / scale / dims. Shorter lead time, fewer handoffs. Generation is less iterative — about <strong>~1.6× per image</strong> now, with almost <strong>nil human error</strong> on pack specs.</p></div>
+      <div class="card"><div class="kicker">Cost &amp; time</div><h3>Less manual work · faster lead time</h3><p><strong>2× efficiency</strong> vs a manual-intense process for rename / resize / scale / dims. Shorter lead time, fewer handoffs. Generation is less iterative — about <strong>~1.6× per image</strong> now, with almost <strong>nil human error</strong> on pack specs.</p></div>
       <div class="card"><div class="kicker">Signal</div><h3>Analytics layer</h3><p>Personal production from approved output — week / month / all time — without mining sheets by hand.</p></div>
       <div class="card"><div class="kicker">Quality gate</div><h3>Human approval</h3><p>Rate, approve, and keep generation links — a person signs off before a set counts as done.</p></div>
     </div>
@@ -415,7 +420,7 @@
     <ul class="clean">
       <li><strong>Scattered ownership</strong> — ready work lived across trackers, Drive, and chats</li>
       <li><strong>Manual prompting</strong> — every shot needed a hand-written brief; quality swung by artist</li>
-      <li><strong>Heavy finishing</strong> — naming, resize, scale, and dims often needed Photoshop</li>
+      <li><strong>Heavy finishing</strong> — naming, resize, scale, and dims were a manual-intense process</li>
       <li><strong>Weak close-out</strong> — hard to see who approved what, and what volume shipped clean</li>
     </ul>
     <p class="note">Playground is the production layer around Answerly — queue, compiler, prep, approval, validated export.</p>
@@ -427,13 +432,13 @@
     <h1>What it solves today</h1>
     <div class="stat-row">
       <div class="stat"><div class="n">72%</div><div class="l">autoprompt success</div></div>
-      <div class="stat warm"><div class="n">4×</div><div class="l">faster vs Photoshop path</div></div>
+      <div class="stat warm"><div class="n">2×</div><div class="l">faster vs manual-intense process</div></div>
       <div class="stat"><div class="n">~1.6×</div><div class="l">iters / image (was many more)</div></div>
     </div>
     <ul class="clean">
       <li><strong>One place for work</strong> — see what’s ready, assign it, track active / completed</li>
       <li><strong>Guided generation</strong> — runtime autoprompt into Answerly; <strong>72%</strong> of shots need no manual prompt</li>
-      <li><strong>Time &amp; lead time</strong> — <strong>4× efficiency</strong> by skipping Photoshop for finishing; shorter end-to-end lead time</li>
+      <li><strong>Time &amp; lead time</strong> — <strong>2× efficiency</strong> vs a manual-intense finishing process; shorter end-to-end lead time</li>
       <li><strong>Less iteration</strong> — about <strong>~1.6×</strong> per image now; almost <strong>nil human error</strong> on naming and pack specs</li>
       <li><strong>Special shots in-product</strong> — Human Scale and dimensions without paid software</li>
       <li><strong>Human sign-off + validated export</strong> — rate → approve → complete; export checks requirements and embeds metadata</li>
@@ -463,7 +468,7 @@
       <div class="card">
         <div class="kicker">Human Ref + dimensions</div>
         <h3>Scale &amp; arrows without paid software</h3>
-        <p>Silhouette scale and dimension arrows run inside the workspace — no hand-drawing in Photoshop, no separate licensed tool. Height from metadata / toolbar; export-ready in place.</p>
+        <p>Silhouette scale and dimension arrows run inside the workspace — no manual-intense drawing pass, no separate licensed tool. Height from metadata / toolbar; export-ready in place.</p>
       </div>
     </div>
   </section>
@@ -482,8 +487,8 @@
         <div class="l">AI tokens used to author the brief</div>
       </div>
       <div class="stat">
-        <div class="n">4×</div>
-        <div class="l">efficiency vs Photoshop-heavy finishing</div>
+        <div class="n">2×</div>
+        <div class="l">efficiency vs manual-intense process</div>
       </div>
     </div>
     <div class="howto">
