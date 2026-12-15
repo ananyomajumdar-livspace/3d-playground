@@ -111,10 +111,12 @@
     const dimsReady = !!ctx.dimsReady;
     const busyExt = !!ctx.extensionBusy;
     // 1 Remove BG (once) → 2 Set pivot → 3 Canvas extension → 4 Fix dims → 5 Apply
-    const s1Done = hasCutout;
-    const s2Done = s1Done && pivotSet;
+    // Answerly plate implies BG + pivot were already completed (cutout may be absent while plate is shown).
+    const s1Done = hasCutout || answerlyReady;
+    const s2Done = (s1Done && pivotSet) || answerlyReady;
     const s3Done = s2Done && answerlyReady;
-    const s4Done = s3Done && dimsReady;
+    // After Canvas Extension, Apply is available. Fix dims is optional (labels can still be edited).
+    const s4Done = s3Done && (dimsReady || answerlyReady);
     const s1Active = hasBase && !s1Done;
     const s2Active = s1Done && !s2Done;
     const s3Active = s2Done && !s3Done && !busyExt;
@@ -137,19 +139,16 @@
     if (!ctx.hasBase) {
       return '<span class="hr-steps-helper-step">Step 1</span> — Select a base image to start.';
     }
-    if (!ctx.hasCutout) {
+    if (!(ctx.hasCutout || ctx.answerlyReady)) {
       return '<span class="hr-steps-helper-step">Step 1</span> — Click Remove BG to isolate the product.';
     }
-    if (!ctx.pivotSet) {
+    if (!(ctx.pivotSet || ctx.answerlyReady)) {
       return '<span class="hr-steps-helper-step">Step 2</span> — Click canvas to set pivot point.';
     }
     if (!ctx.answerlyReady) {
       return '<span class="hr-steps-helper-step">Step 3</span> — Pick model/quality, then run Canvas extension.';
     }
-    if (!ctx.dimsReady) {
-      return '<span class="hr-steps-helper-step">Step 4</span> — Fix dimension labels, then Apply to export.';
-    }
-    return '<span class="hr-steps-helper-step">Step 5</span> — Click Apply to export when ready.';
+    return '<span class="hr-steps-helper-step">Step 5</span> — Adjust labels if needed, then Apply to export.';
   }
 
   function stepsHtml(ctx) {
@@ -220,11 +219,15 @@
         productWeightKg: '',
         productCapacity: ''
       };
-      if (ws.hrDraft.layoutVersion !== LAYOUT_VERSION ||
-          (!ws.hrDraft._userCleared && (!ws.hrDraft.arrows || !ws.hrDraft.arrows.length))) {
+      // Prompt DB / Apply restore: never rebuild arrows over saved JSON.
+      if (!ws.hrDraft._fromDb && !ws.hrDraft._applied &&
+          (ws.hrDraft.layoutVersion !== LAYOUT_VERSION ||
+            (!ws.hrDraft._userCleared && (!ws.hrDraft.arrows || !ws.hrDraft.arrows.length)))) {
         const packed = Core.collectLabelsFromFields(ws.hrDraft.sourceFields, { includeVolume: false });
         ws.hrDraft.omittedVolume = packed.omittedVolume.slice();
         ws.hrDraft.arrows = Core.buildArrowsFromLabels(packed.labels, [], false);
+        ws.hrDraft.layoutVersion = LAYOUT_VERSION;
+      } else if (ws.hrDraft.layoutVersion !== LAYOUT_VERSION) {
         ws.hrDraft.layoutVersion = LAYOUT_VERSION;
       }
       ws.hrDraft.style = Object.assign({}, Core.DEFAULT_STYLE, ws.hrDraft.style || {}, styleXtra);
@@ -484,7 +487,7 @@
       return '<div class="mdim-label-card' + (live && live.selectedId === a.id ? ' is-active' : '') + '" data-hr-arrow="' + esc(a.id) + '">' +
         '<div class="mdim-label-row">' +
           '<span class="mdim-label-idx">' + (idx + 1) + '</span>' +
-          '<input type="text" class="mdim-label-input" data-hr-label="' + esc(a.id) + '" value="' + esc(a.label) + '">' +
+          '<input type="text" class="mdim-label-input" id="hr-label-' + esc(a.id) + '" name="hr-label-' + esc(a.id) + '" data-hr-label="' + esc(a.id) + '" value="' + esc(a.label) + '">' +
           '<button type="button" class="mdim-icon-btn' + (Number(a.textSide) < 0 ? ' is-on' : '') +
             '" data-hr-flip-btn="' + esc(a.id) + '" title="Flip text side" aria-label="Flip text side">' + flipIcon + '</button>' +
           '<button type="button" class="mdim-icon-btn mdim-icon-danger" data-hr-remove="' + esc(a.id) +
@@ -527,18 +530,18 @@
     return '' +
       '<div class="mdim-workbench hr-workbench" data-hr-root>' +
         '<div class="mdim-toolbar hr-toolbar">' +
-          '<label class="mdim-base-pick">Base image ' +
-            '<select data-hr-base>' +
+          '<label class="mdim-base-pick" for="hr-base-select">Base image ' +
+            '<select id="hr-base-select" name="hr-base" data-hr-base>' +
               '<option value="">— Select generated shot —</option>' +
               baseOpts +
             '</select>' +
           '</label>' +
-          '<label class="hr-height-chip" title="' +
+          '<label class="hr-height-chip" for="hr-height-input" title="' +
             (answerlyReady
               ? 'Click Set pivot or Reset to rescale before Canvas extension.'
               : 'Default from Photoshoot LSH FURNITURE · Product Size cm HT. Edit to rescale.') + '">' +
             'Height' +
-            '<input type="number" class="hr-height-input" data-hr-height-input' +
+            '<input type="number" id="hr-height-input" name="hr-height" class="hr-height-input" data-hr-height-input' +
               ' min="5" max="400" step="0.1" inputmode="decimal"' +
               ' value="' + esc(heightCm || '') + '"' +
               ' placeholder="' + esc(sheetHeightCm || 'cm') + '"' +
@@ -575,12 +578,12 @@
             (extReady
               ? ('<div class="hr-gen-settings" data-hr-gen-settings>' +
                   '<div class="wr-card-label">Canvas extension</div>' +
-                  '<label class="wr-model-label">Model <select class="wr-model-select hr-model-select" data-hr-model>' +
-                    '<button><selectedcontent></selectedcontent></button>' +
+                  '<label class="wr-model-label" for="hr-model-select">Model <select id="hr-model-select" name="hr-model" class="wr-model-select hr-model-select" data-hr-model>' +
+                    '<button type="button"><selectedcontent></selectedcontent></button>' +
                     modelOpts +
                   '</select></label>' +
                   '<div class="hr-gen-row">' +
-                    '<label class="wr-size-label">Image size <select class="wr-size-select hr-size-select" data-hr-size>' +
+                    '<label class="wr-size-label" for="hr-size-select">Image size <select id="hr-size-select" name="hr-size" class="wr-size-select hr-size-select" data-hr-size>' +
                       sizeOpts +
                     '</select></label>' +
                     qualityBlock +
@@ -610,7 +613,7 @@
       return '<div class="mdim-label-card' + (live.selectedId === a.id ? ' is-active' : '') + '" data-hr-arrow="' + esc(a.id) + '">' +
         '<div class="mdim-label-row">' +
           '<span class="mdim-label-idx">' + (idx + 1) + '</span>' +
-          '<input type="text" class="mdim-label-input" data-hr-label="' + esc(a.id) + '" value="' + esc(a.label) + '">' +
+          '<input type="text" class="mdim-label-input" id="hr-label-' + esc(a.id) + '" name="hr-label-' + esc(a.id) + '" data-hr-label="' + esc(a.id) + '" value="' + esc(a.label) + '">' +
           '<button type="button" class="mdim-icon-btn' + (Number(a.textSide) < 0 ? ' is-on' : '') +
             '" data-hr-flip-btn="' + esc(a.id) + '" title="Flip text side">' + flipIcon + '</button>' +
           '<button type="button" class="mdim-icon-btn mdim-icon-danger" data-hr-remove="' + esc(a.id) +
@@ -624,10 +627,30 @@
   }
 
   function markDimsReady(root) {
-    if (host && host.workspace && host.workspace.hrDimsReady) return;
-    if (host && host.workspace) host.workspace.hrDimsReady = true;
+    const already = !!(host && host.workspace && host.workspace.hrDimsReady);
+    if (host && host.workspace) {
+      host.workspace.hrDimsReady = true;
+      // Plate on stage means prior steps are satisfied for the stepper.
+      if (host.workspace.hrAnswerlyReady) {
+        host.workspace.hrHasCutout = true;
+        host.workspace.hrPivotSet = true;
+      }
+    }
     if (host && host.onDimsReady) {
-      host.onDimsReady();
+      if (!already) host.onDimsReady();
+      else if (root) {
+        const apply = root.querySelector('[data-hr="apply-export"]');
+        if (apply) {
+          apply.disabled = false;
+          apply.classList.add('is-active');
+          apply.classList.remove('is-locked');
+        }
+        const fix = root.querySelector('[data-hr="fix-dims"]');
+        if (fix) {
+          fix.classList.add('is-done');
+          fix.classList.remove('is-active');
+        }
+      }
       return;
     }
     if (!root) return;
@@ -676,6 +699,10 @@
             if (host && host.workspace) {
               host.workspace.hrAnswerlyReady = false;
               host.workspace.hrDimsReady = false;
+              host.workspace.hrAnswerlyOutputBlob = null;
+              host.workspace.hrAnswerlyPlate = null;
+              host.workspace.hrAnswerlyOutputUrl = '';
+              host.workspace.hrPlateRestoreKey = '';
             }
           }
           HR.beginPivotPick('Click the pivot point on the product (floor contact).');
@@ -698,12 +725,21 @@
         const list = root.querySelector('[data-hr-list] input, [data-hr-label]');
         if (list && list.focus) list.focus();
         if (host && host.onToast) {
-          host.onToast('Adjust dimension labels, then Apply to export.', false);
+          host.onToast('Labels unlocked — edit them if needed, then Apply to export.', false);
         }
         return;
       }
       if (t.getAttribute('data-hr') === 'apply-export') {
         evt.preventDefault();
+        // Never leave Apply dead after Canvas Extension: unlock dims if needed, then export.
+        if (host && host.workspace && host.workspace.hrAnswerlyReady && !host.workspace.hrDimsReady) {
+          markDimsReady(root);
+        }
+        if (t.disabled && host && host.workspace && host.workspace.hrAnswerlyReady) {
+          t.disabled = false;
+          t.classList.add('is-active');
+          t.classList.remove('is-locked');
+        }
         if (t.disabled) return;
         if (host && host.onApplyExport) host.onApplyExport();
         return;
@@ -953,8 +989,13 @@
     if (!btn) return;
     const HR = global.HumanRef;
     const hasCutout = !!(HR && HR.state && HR.state.product && HR.state.product.cutoutUrl);
-    btn.disabled = hasCutout || !(HR && HR.state && HR.state.product);
-    if (host && host.workspace) host.workspace.hrHasCutout = hasCutout;
+    const plateReady = !!(host && host.workspace && host.workspace.hrAnswerlyReady);
+    btn.disabled = hasCutout || plateReady || !(HR && HR.state && HR.state.product);
+    if (host && host.workspace) {
+      // Do not clear cutout while Answerly plate is shown (product.cutoutUrl may be absent).
+      if (hasCutout || plateReady) host.workspace.hrHasCutout = true;
+      else host.workspace.hrHasCutout = false;
+    }
   }
 
   function runCanvasExtension(root) {
@@ -1214,6 +1255,7 @@
   global.HumanRefPlayground = {
     LAYOUT_VERSION: LAYOUT_VERSION,
     ensureDraft: ensureDraft,
+    sizeLabelFromTask: sizeLabelFromTask,
     heightCmFromTask: heightCmFromTask,
     effectiveHeightCm: effectiveHeightCm,
     parseHeightCm: parseHeightCm,

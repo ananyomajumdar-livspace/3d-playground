@@ -11,6 +11,8 @@
  *   action=approvedCustoms  — latest Custom prompts for Sub-category + Template reuse (v8+)
  *   action=mdimSave         — upsert Product Dimension JSON by EAN (one row per EAN; v15+)
  *   action=mdimGet          — read Product Dimension JSON by EAN (v15+)
+ *   action=hrSave           — upsert Human Reference JSON by EAN (arrows/text; v21+)
+ *   action=hrGet            — read Human Reference JSON by EAN (v21+)
  *   action=stats            — daily approval + M-DIM buckets for the statistics page (v17+; no prompt text)
  *   action=ping             — health check ({ version, sheet })
  *
@@ -24,12 +26,21 @@ var PROMPT_DB_ID = '12NU2Ru7Jnxok4M0Ylva1n8CKBxScnOs3k4gPs35a4Ec';
 var UNIVERSAL_TAB = 'Universal';
 var ALL_USER_TAB = 'All user';
 var MDIM_TAB = 'M-DIM';
-var SCRIPT_VERSION = 20;
+var HR_TAB = 'H-REF';
+var SCRIPT_VERSION = 22;
 
 var MDIM_COLUMNS = [
   'EAN Number',
   'Author',
   'M-DIM JSON',
+  'app version',
+  'Updated At'
+];
+
+var HR_COLUMNS = [
+  'EAN Number',
+  'Author',
+  'H-REF JSON',
   'app version',
   'Updated At'
 ];
@@ -96,10 +107,12 @@ function doGet(e) {
     else if (p.action === 'approvedCustoms') body = { ok: true, data: readApprovedCustoms_(p) };
     else if (p.action === 'mdimSave') body = { ok: true, data: writeMdimSave_(p) };
     else if (p.action === 'mdimGet') body = { ok: true, data: readMdimGet_(p) };
+    else if (p.action === 'hrSave') body = { ok: true, data: writeHrSave_(p) };
+    else if (p.action === 'hrGet') body = { ok: true, data: readHrGet_(p) };
     else if (p.action === 'stats') body = { ok: true, data: readStats_() };
     else if (p.action === 'ping') body = { ok: true, data: { version: SCRIPT_VERSION, sheet: PROMPT_DB_ID } };
     else throw new Error('Unknown action: ' + (p.action || '(none)') +
-      '. Use universal, promptChunk, promptApprove, approvedCustoms, mdimSave, mdimGet, stats, or ping.');
+      '. Use universal, promptChunk, promptApprove, approvedCustoms, mdimSave, mdimGet, hrSave, hrGet, stats, or ping.');
   } catch (err) {
     body = { ok: false, error: String((err && err.message) || err) };
   }
@@ -172,6 +185,44 @@ function getSpreadsheet_() {
 
 function norm_(s) {
   return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+/** Normalize EAN for match (digits only; round numeric cells so Sheets science-notation still matches). */
+function eanDigits_(v) {
+  if (typeof v === 'number' && isFinite(v)) return String(Math.round(v));
+  return String(v == null ? '' : v).replace(/\D/g, '');
+}
+
+/**
+ * Find all sheet rows (1-based) whose EAN column matches.
+ * Uses getValues (not display) so long EANs stored as numbers still match.
+ * getRange(row, column, numRows, numColumns) — numRows = lastRow - 1 covers rows 2..lastRow.
+ */
+function findEanRows_(sheet, eanCol, ean) {
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2 || eanCol < 0) return [];
+  var want = eanDigits_(ean);
+  if (!want) return [];
+  var numRows = lastRow - 1;
+  var vals = sheet.getRange(2, eanCol + 1, numRows, 1).getValues();
+  var found = [];
+  for (var r = 0; r < vals.length; r++) {
+    if (eanDigits_(vals[r][0]) === want) found.push(r + 2);
+  }
+  return found;
+}
+
+/** Delete duplicate EAN rows, keeping keepRow (delete from bottom so indexes stay valid). */
+function deleteOtherEanRows_(sheet, rows, keepRow) {
+  if (!rows || !rows.length) return;
+  var doomed = [];
+  for (var i = 0; i < rows.length; i++) {
+    if (rows[i] !== keepRow) doomed.push(rows[i]);
+  }
+  doomed.sort(function (a, b) { return b - a; });
+  for (var d = 0; d < doomed.length; d++) {
+    try { sheet.deleteRow(doomed[d]); } catch (e) { /* ignore */ }
+  }
 }
 
 function findSheet_(ss, title) {
@@ -525,68 +576,69 @@ function writeMdimSave_(p) {
     throw new Error('M-DIM JSON is not valid JSON');
   }
 
-  var sheet = ensureMdimSheet_();
-  var lastRow = sheet.getLastRow();
-  var lastCol = Math.max(sheet.getLastColumn(), MDIM_COLUMNS.length);
-  var header = sheet.getRange(1, 1, 1, lastCol).getDisplayValues()[0];
-  var colIndex = {};
-  header.forEach(function (h, i) {
-    var key = norm_(h);
-    if (key) colIndex[key] = i;
-  });
-  function col(name) {
-    var i = colIndex[norm_(name)];
-    return i == null ? -1 : i;
-  }
-  function setRow(rowArr, name, value) {
-    var i = col(name);
-    if (i < 0) return;
-    rowArr[i] = value == null ? '' : String(value);
-  }
-
-  var updatedAt = Utilities.formatDate(
-    new Date(),
-    Session.getScriptTimeZone() || 'Asia/Kolkata',
-    "yyyy-MM-dd'T'HH:mm:ssXXX"
-  );
-
-  var eanCol = col('EAN Number');
-  if (eanCol < 0) throw new Error('M-DIM sheet missing EAN Number column');
-  var existingRow = -1;
-  if (lastRow >= 2) {
-    var eans = sheet.getRange(2, eanCol + 1, lastRow - 1, 1).getDisplayValues();
-    for (var r = 0; r < eans.length; r++) {
-      if (String(eans[r][0] || '').replace(/\D/g, '') === ean) {
-        existingRow = r + 2;
-        break;
-      }
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var sheet = ensureMdimSheet_();
+    var lastCol = Math.max(sheet.getLastColumn(), MDIM_COLUMNS.length);
+    var header = sheet.getRange(1, 1, 1, lastCol).getDisplayValues()[0];
+    var colIndex = {};
+    header.forEach(function (h, i) {
+      var key = norm_(h);
+      if (key) colIndex[key] = i;
+    });
+    function col(name) {
+      var i = colIndex[norm_(name)];
+      return i == null ? -1 : i;
     }
+    function setRow(rowArr, name, value) {
+      var i = col(name);
+      if (i < 0) return;
+      rowArr[i] = value == null ? '' : String(value);
+    }
+
+    var updatedAt = Utilities.formatDate(
+      new Date(),
+      Session.getScriptTimeZone() || 'Asia/Kolkata',
+      "yyyy-MM-dd'T'HH:mm:ssXXX"
+    );
+
+    var eanCol = col('EAN Number');
+    if (eanCol < 0) throw new Error('M-DIM sheet missing EAN Number column');
+    var matchRows = findEanRows_(sheet, eanCol, ean);
+    var existingRow = matchRows.length ? matchRows[matchRows.length - 1] : -1;
+
+    var width = Math.max(header.length, MDIM_COLUMNS.length);
+    var row = [];
+    for (var c = 0; c < width; c++) row.push('');
+    setRow(row, 'EAN Number', ean);
+    setRow(row, 'Author', author);
+    setRow(row, 'M-DIM JSON', json);
+    setRow(row, 'app version', String(p.appVersion || '').trim());
+    setRow(row, 'Updated At', updatedAt);
+
+    var target = existingRow > 0 ? existingRow : (sheet.getLastRow() + 1);
+    var range = sheet.getRange(target, 1, 1, row.length);
+    try { range.clearDataValidations(); } catch (e) { /* ignore */ }
+    range.setValues([row]);
+    // Keep EAN as text so Sheets does not convert to scientific notation / miss on re-save.
+    try { sheet.getRange(target, eanCol + 1).setNumberFormat('@').setValue(ean); } catch (e2) { /* */ }
+    deleteOtherEanRows_(sheet, matchRows, target);
+    SpreadsheetApp.flush();
+
+    return {
+      version: SCRIPT_VERSION,
+      tab: sheet.getName(),
+      row: target,
+      ean: ean,
+      updated: existingRow > 0,
+      duplicatesRemoved: Math.max(0, matchRows.length - (existingRow > 0 ? 1 : 0)),
+      jsonChars: String(json).length,
+      updatedAt: updatedAt
+    };
+  } finally {
+    try { lock.releaseLock(); } catch (e3) { /* */ }
   }
-
-  var width = Math.max(header.length, MDIM_COLUMNS.length);
-  var row = [];
-  for (var c = 0; c < width; c++) row.push('');
-  setRow(row, 'EAN Number', ean);
-  setRow(row, 'Author', author);
-  setRow(row, 'M-DIM JSON', json);
-  setRow(row, 'app version', String(p.appVersion || '').trim());
-  setRow(row, 'Updated At', updatedAt);
-
-  var target = existingRow > 0 ? existingRow : (sheet.getLastRow() + 1);
-  var range = sheet.getRange(target, 1, 1, row.length);
-  try { range.clearDataValidations(); } catch (e) { /* ignore */ }
-  range.setValues([row]);
-  SpreadsheetApp.flush();
-
-  return {
-    version: SCRIPT_VERSION,
-    tab: sheet.getName(),
-    row: target,
-    ean: ean,
-    updated: existingRow > 0,
-    jsonChars: String(json).length,
-    updatedAt: updatedAt
-  };
 }
 
 /** Read Product Dimension JSON for one EAN. */
@@ -617,7 +669,164 @@ function readMdimGet_(p) {
   var values = sheet.getRange(2, 1, lastRow - 1, lastCol).getDisplayValues();
   for (var r = values.length - 1; r >= 0; r--) {
     var row = values[r] || [];
-    if (String(row[eanCol] || '').replace(/\D/g, '') === ean) {
+    if (eanDigits_(row[eanCol]) === ean) {
+      return {
+        version: SCRIPT_VERSION,
+        ean: ean,
+        found: true,
+        json: String(row[jsonCol] || ''),
+        author: idx('Author') >= 0 ? String(row[idx('Author')] || '') : '',
+        updatedAt: idx('Updated At') >= 0 ? String(row[idx('Updated At')] || '') : '',
+        row: r + 2
+      };
+    }
+  }
+  return { version: SCRIPT_VERSION, ean: ean, found: false, json: '' };
+}
+
+/** Ensure H-REF tab exists with headers (create if missing). */
+function ensureHrSheet_() {
+  var ss = getSpreadsheet_();
+  var sheet;
+  try {
+    sheet = findSheet_(ss, HR_TAB);
+  } catch (err) {
+    sheet = ss.insertSheet(HR_TAB);
+  }
+  var lastRow = sheet.getLastRow();
+  var lastCol = Math.max(sheet.getLastColumn(), 1);
+  var header = lastRow >= 1
+    ? sheet.getRange(1, 1, 1, lastCol).getDisplayValues()[0]
+    : [];
+  if (!header.length || !String(header[0] || '').trim()) {
+    sheet.getRange(1, 1, 1, HR_COLUMNS.length).setValues([HR_COLUMNS]);
+    return sheet;
+  }
+  var have = {};
+  header.forEach(function (h) {
+    var k = norm_(h);
+    if (k) have[k] = true;
+  });
+  var missing = [];
+  HR_COLUMNS.forEach(function (name) {
+    if (!have[norm_(name)]) missing.push(name);
+  });
+  if (missing.length) {
+    sheet.getRange(1, lastCol + 1, 1, missing.length).setValues([missing]);
+  }
+  return sheet;
+}
+
+/**
+ * Upsert one Human Reference JSON per EAN (Apply to export — arrows + text).
+ * Params: ean, author, appVersion, uploadId (promptChunk holding JSON) or json=
+ */
+function writeHrSave_(p) {
+  var ean = String(p.ean || '').replace(/\D/g, '');
+  var author = String(p.author || '').trim();
+  var uploadId = String(p.uploadId || p.promptUploadId || '').trim();
+  var json = String(p.json || '');
+  if (!ean) throw new Error('ean is required');
+  if (!author) throw new Error('author is required');
+  if (uploadId) json = takePromptUpload_(uploadId);
+  if (!String(json || '').trim()) throw new Error('H-REF JSON is empty');
+  try { JSON.parse(json); } catch (e) {
+    throw new Error('H-REF JSON is not valid JSON');
+  }
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var sheet = ensureHrSheet_();
+    var lastCol = Math.max(sheet.getLastColumn(), HR_COLUMNS.length);
+    var header = sheet.getRange(1, 1, 1, lastCol).getDisplayValues()[0];
+    var colIndex = {};
+    header.forEach(function (h, i) {
+      var key = norm_(h);
+      if (key) colIndex[key] = i;
+    });
+    function col(name) {
+      var i = colIndex[norm_(name)];
+      return i == null ? -1 : i;
+    }
+    function setRow(rowArr, name, value) {
+      var i = col(name);
+      if (i < 0) return;
+      rowArr[i] = value == null ? '' : String(value);
+    }
+
+    var updatedAt = Utilities.formatDate(
+      new Date(),
+      Session.getScriptTimeZone() || 'Asia/Kolkata',
+      "yyyy-MM-dd'T'HH:mm:ssXXX"
+    );
+
+    var eanCol = col('EAN Number');
+    if (eanCol < 0) throw new Error('H-REF sheet missing EAN Number column');
+    var matchRows = findEanRows_(sheet, eanCol, ean);
+    var existingRow = matchRows.length ? matchRows[matchRows.length - 1] : -1;
+
+    var width = Math.max(header.length, HR_COLUMNS.length);
+    var row = [];
+    for (var c = 0; c < width; c++) row.push('');
+    setRow(row, 'EAN Number', ean);
+    setRow(row, 'Author', author);
+    setRow(row, 'H-REF JSON', json);
+    setRow(row, 'app version', String(p.appVersion || '').trim());
+    setRow(row, 'Updated At', updatedAt);
+
+    var target = existingRow > 0 ? existingRow : (sheet.getLastRow() + 1);
+    var range = sheet.getRange(target, 1, 1, row.length);
+    try { range.clearDataValidations(); } catch (e) { /* ignore */ }
+    range.setValues([row]);
+    try { sheet.getRange(target, eanCol + 1).setNumberFormat('@').setValue(ean); } catch (e2) { /* */ }
+    deleteOtherEanRows_(sheet, matchRows, target);
+    SpreadsheetApp.flush();
+
+    return {
+      version: SCRIPT_VERSION,
+      tab: sheet.getName(),
+      row: target,
+      ean: ean,
+      updated: existingRow > 0,
+      duplicatesRemoved: Math.max(0, matchRows.length - (existingRow > 0 ? 1 : 0)),
+      jsonChars: String(json).length,
+      updatedAt: updatedAt
+    };
+  } finally {
+    try { lock.releaseLock(); } catch (e3) { /* */ }
+  }
+}
+
+/** Read Human Reference JSON for one EAN. */
+function readHrGet_(p) {
+  var ean = String(p.ean || '').replace(/\D/g, '');
+  if (!ean) throw new Error('ean is required');
+  var sheet = ensureHrSheet_();
+  var lastRow = sheet.getLastRow();
+  var lastCol = Math.max(sheet.getLastColumn(), 1);
+  if (lastRow < 2) {
+    return { version: SCRIPT_VERSION, ean: ean, found: false, json: '' };
+  }
+  var header = sheet.getRange(1, 1, 1, lastCol).getDisplayValues()[0];
+  var colIndex = {};
+  header.forEach(function (h, i) {
+    var key = norm_(h);
+    if (key) colIndex[key] = i;
+  });
+  function idx(name) {
+    var i = colIndex[norm_(name)];
+    return i == null ? -1 : i;
+  }
+  var eanCol = idx('EAN Number');
+  var jsonCol = idx('H-REF JSON');
+  if (eanCol < 0 || jsonCol < 0) {
+    return { version: SCRIPT_VERSION, ean: ean, found: false, json: '' };
+  }
+  var values = sheet.getRange(2, 1, lastRow - 1, lastCol).getDisplayValues();
+  for (var r = values.length - 1; r >= 0; r--) {
+    var row = values[r] || [];
+    if (eanDigits_(row[eanCol]) === ean) {
       return {
         version: SCRIPT_VERSION,
         ean: ean,
@@ -824,5 +1033,7 @@ function checkPromptDb() {
     ', headers=' + a.getRange(1, 1, 1, a.getLastColumn()).getDisplayValues()[0].join(' | '));
   var m = ensureMdimSheet_();
   Logger.log('M-DIM OK: "' + m.getName() + '", rows=' + m.getLastRow());
+  var h = ensureHrSheet_();
+  Logger.log('H-REF OK: "' + h.getName() + '", rows=' + h.getLastRow());
   Logger.log('Script version ' + SCRIPT_VERSION + ' — authorize if prompted, then Deploy → New deployment.');
 }

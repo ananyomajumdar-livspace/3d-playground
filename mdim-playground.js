@@ -78,7 +78,7 @@
       return '<div class="mdim-label-card' + (live && live.selectedId === a.id ? ' is-active' : '') + '" data-mdim-arrow="' + esc(a.id) + '">' +
         '<div class="mdim-label-row">' +
           '<span class="mdim-label-idx">' + (idx + 1) + '</span>' +
-          '<input type="text" class="mdim-label-input" data-mdim-label="' + esc(a.id) + '" value="' + esc(a.label) + '">' +
+          '<input type="text" class="mdim-label-input" id="mdim-label-' + esc(a.id) + '" name="mdim-label-' + esc(a.id) + '" data-mdim-label="' + esc(a.id) + '" value="' + esc(a.label) + '">' +
           '<button type="button" class="mdim-icon-btn' + (Number(a.textSide) < 0 ? ' is-on' : '') +
             '" data-mdim-flip-btn="' + esc(a.id) + '" title="Flip text side" aria-label="Flip text side">' + flipIcon + '</button>' +
           '<button type="button" class="mdim-icon-btn mdim-icon-danger" data-mdim-remove="' + esc(a.id) +
@@ -107,8 +107,8 @@
     return '' +
       '<div class="mdim-workbench" data-mdim-root>' +
         '<div class="mdim-toolbar">' +
-          '<label class="mdim-base-pick">Base image ' +
-            '<select data-mdim-base>' +
+          '<label class="mdim-base-pick" for="mdim-base-select">Base image ' +
+            '<select id="mdim-base-select" name="mdim-base" data-mdim-base>' +
               '<option value="">— Select generated shot —</option>' +
               baseOpts +
               (hasOverride

@@ -3183,6 +3183,10 @@
       if (state.workspace.hrAnswerlyInputUrl == null) state.workspace.hrAnswerlyInputUrl = '';
       if (state.workspace.hrAnswerlyOutputUrl == null) state.workspace.hrAnswerlyOutputUrl = '';
       if (state.workspace.hrDimsReady == null) state.workspace.hrDimsReady = false;
+      if (state.workspace.hrDbChecked == null) state.workspace.hrDbChecked = false;
+      if (state.workspace.hrDbAvailable == null) state.workspace.hrDbAvailable = false;
+      if (state.workspace.hrDbDoc === undefined) state.workspace.hrDbDoc = null;
+      if (state.workspace.hrApplied == null) state.workspace.hrApplied = false;
       if (state.workspace.rating == null) state.workspace.rating = 0;
       if (!state.workspace.ratings) state.workspace.ratings = {};
       if (!state.workspace.promptBaselines) state.workspace.promptBaselines = {};
@@ -3257,6 +3261,10 @@
       if (state.workspace.hrAnswerlyInputUrl == null) state.workspace.hrAnswerlyInputUrl = '';
       if (state.workspace.hrAnswerlyOutputUrl == null) state.workspace.hrAnswerlyOutputUrl = '';
       if (state.workspace.hrDimsReady == null) state.workspace.hrDimsReady = false;
+      if (state.workspace.hrDbChecked == null) state.workspace.hrDbChecked = false;
+      if (state.workspace.hrDbAvailable == null) state.workspace.hrDbAvailable = false;
+      if (state.workspace.hrDbDoc === undefined) state.workspace.hrDbDoc = null;
+      if (state.workspace.hrApplied == null) state.workspace.hrApplied = false;
       if (state.workspace.productTypeName == null) state.workspace.productTypeName = '';
       if (state.workspace.productTypeVariant == null) state.workspace.productTypeVariant = '';
       if (state.workspace.productTypeQuery == null) state.workspace.productTypeQuery = '';
@@ -6574,6 +6582,18 @@
       mdimDraft: state.workspace.mdimDraft || null,
       mdimBaseKey: state.workspace.mdimBaseKey || '',
       mdimOverride: serializeAssetForIdb(state.workspace.mdimOverride),
+      hrDraft: state.workspace.hrDraft || null,
+      hrBaseKey: state.workspace.hrBaseKey || '',
+      hrHeightCm: state.workspace.hrHeightCm || '',
+      hrApplied: !!state.workspace.hrApplied,
+      hrAnswerlyPlate: state.workspace.hrAnswerlyOutputBlob
+        ? serializeAssetForIdb({
+            blob: state.workspace.hrAnswerlyOutputBlob,
+            file: state.workspace.hrAnswerlyOutputBlob,
+            name: 'human-ref-plate.png',
+            fromHumanRefPlate: true
+          })
+        : serializeAssetForIdb(state.workspace.hrAnswerlyPlate),
       panelOpen: state.workspace.panelOpen !== false,
       panelMax: !!state.workspace.panelMax,
       rating: Number(state.workspace.rating) || 0,
@@ -6646,6 +6666,18 @@
       mdimDraft: state.workspace.mdimDraft || null,
       mdimBaseKey: state.workspace.mdimBaseKey || '',
       mdimOverride: serializeAssetForIdb(state.workspace.mdimOverride),
+      hrDraft: state.workspace.hrDraft || null,
+      hrBaseKey: state.workspace.hrBaseKey || '',
+      hrHeightCm: state.workspace.hrHeightCm || '',
+      hrApplied: !!state.workspace.hrApplied,
+      hrAnswerlyPlate: state.workspace.hrAnswerlyOutputBlob
+        ? serializeAssetForIdb({
+            blob: state.workspace.hrAnswerlyOutputBlob,
+            file: state.workspace.hrAnswerlyOutputBlob,
+            name: 'human-ref-plate.png',
+            fromHumanRefPlate: true
+          })
+        : serializeAssetForIdb(state.workspace.hrAnswerlyPlate),
       ratings: Object.assign({}, state.workspace.ratings || {}),
       promptBaselines: Object.assign({}, state.workspace.promptBaselines || {}),
       promptManualEdit: Object.assign({}, state.workspace.promptManualEdit || {}),
@@ -6693,6 +6725,10 @@
       mdimDraft: state.workspace.mdimDraft || null,
       mdimBaseKey: state.workspace.mdimBaseKey || '',
       mdimOverride: state.workspace.mdimOverride || null,
+      hrDraft: state.workspace.hrDraft || null,
+      hrBaseKey: state.workspace.hrBaseKey || '',
+      hrHeightCm: state.workspace.hrHeightCm || '',
+      hrApplied: !!state.workspace.hrApplied,
       panelOpen: state.workspace.panelOpen !== false,
       panelMax: !!state.workspace.panelMax,
       assets: state.workspace.assets || {},
@@ -6729,6 +6765,10 @@
       mdimDraft: state.workspace.mdimDraft || null,
       mdimBaseKey: state.workspace.mdimBaseKey || '',
       mdimOverride: state.workspace.mdimOverride || null,
+      hrDraft: state.workspace.hrDraft || null,
+      hrBaseKey: state.workspace.hrBaseKey || '',
+      hrHeightCm: state.workspace.hrHeightCm || '',
+      hrApplied: !!state.workspace.hrApplied,
       assets: state.workspace.assets || {},
       primary: state.workspace.primary || null,
       ratings: Object.assign({}, state.workspace.ratings || {}),
@@ -6767,6 +6807,15 @@
     state.workspace.mdimDraft = draft.mdimDraft || null;
     state.workspace.mdimBaseKey = draft.mdimBaseKey || '';
     state.workspace.mdimOverride = draft.mdimOverride || null;
+    state.workspace.hrDraft = draft.hrDraft || null;
+    state.workspace.hrBaseKey = draft.hrBaseKey || state.workspace.hrBaseKey || '';
+    state.workspace.hrHeightCm = draft.hrHeightCm || state.workspace.hrHeightCm || '';
+    state.workspace.hrApplied = !!draft.hrApplied;
+    if (draft.hrAnswerlyPlate) {
+      state.workspace.hrAnswerlyPlate = draft.hrAnswerlyPlate;
+      const plateBlob = draft.hrAnswerlyPlate.blob || draft.hrAnswerlyPlate.file;
+      if (plateBlob) state.workspace.hrAnswerlyOutputBlob = plateBlob;
+    }
     state.workspace.ratings = Object.assign({}, draft.ratings || {});
     state.workspace.promptBaselines = Object.assign({}, draft.promptBaselines || {});
     state.workspace.promptManualEdit = Object.assign({}, draft.promptManualEdit || {});
@@ -6816,6 +6865,15 @@
     state.workspace.mdimDraft = draft.mdimDraft || null;
     state.workspace.mdimBaseKey = draft.mdimBaseKey || '';
     state.workspace.mdimOverride = draft.mdimOverride || null;
+    state.workspace.hrDraft = draft.hrDraft || null;
+    state.workspace.hrBaseKey = draft.hrBaseKey || state.workspace.hrBaseKey || '';
+    state.workspace.hrHeightCm = draft.hrHeightCm || state.workspace.hrHeightCm || '';
+    state.workspace.hrApplied = !!draft.hrApplied;
+    if (draft.hrAnswerlyPlate) {
+      state.workspace.hrAnswerlyPlate = draft.hrAnswerlyPlate;
+      const plateBlob = draft.hrAnswerlyPlate.blob || draft.hrAnswerlyPlate.file;
+      if (plateBlob) state.workspace.hrAnswerlyOutputBlob = plateBlob;
+    }
     state.workspace.exportImages = {};
     state.workspaceShot = draft.workspaceShot || 0;
     state.workspace.draftsLoaded = true;
@@ -6900,6 +6958,11 @@
       mdimDraft: record.mdimDraft || null,
       mdimBaseKey: record.mdimBaseKey || '',
       mdimOverride: state.workspace.mdimOverride || null,
+      hrDraft: record.hrDraft || null,
+      hrBaseKey: record.hrBaseKey || '',
+      hrHeightCm: record.hrHeightCm || '',
+      hrApplied: !!record.hrApplied,
+      hrAnswerlyPlate: record.hrAnswerlyPlate || null,
       ratings: record.ratings,
       promptBaselines: record.promptBaselines,
       promptManualEdit: record.promptManualEdit,
@@ -6936,6 +6999,19 @@
     state.workspace.mdimDraft = row.mdimDraft || null;
     state.workspace.mdimBaseKey = row.mdimBaseKey || '';
     state.workspace.mdimOverride = reviveAssetFromIdb(row.mdimOverride);
+    state.workspace.hrDraft = row.hrDraft || null;
+    state.workspace.hrBaseKey = row.hrBaseKey || state.workspace.hrBaseKey || '';
+    state.workspace.hrHeightCm = row.hrHeightCm || state.workspace.hrHeightCm || '';
+    state.workspace.hrApplied = !!row.hrApplied;
+    if (row.hrAnswerlyPlate) {
+      const plate = reviveAssetFromIdb(row.hrAnswerlyPlate);
+      state.workspace.hrAnswerlyPlate = plate;
+      if (plate && (plate.blob || plate.file)) {
+        state.workspace.hrAnswerlyOutputBlob = plate.blob || plate.file;
+        ensureAssetDisplayUrl(plate);
+        if (plate.url) state.workspace.hrAnswerlyOutputUrl = plate.url;
+      }
+    }
     state.workspace.ratings = Object.assign({}, row.ratings || {});
     state.workspace.promptBaselines = Object.assign({}, row.promptBaselines || {});
     state.workspace.promptManualEdit = Object.assign({}, row.promptManualEdit || {});
@@ -7170,6 +7246,19 @@
     state.workspace.mdimDraft = row.mdimDraft || null;
     state.workspace.mdimBaseKey = row.mdimBaseKey || '';
     state.workspace.mdimOverride = reviveAssetFromIdb(row.mdimOverride);
+    state.workspace.hrDraft = row.hrDraft || null;
+    state.workspace.hrBaseKey = row.hrBaseKey || state.workspace.hrBaseKey || '';
+    state.workspace.hrHeightCm = row.hrHeightCm || state.workspace.hrHeightCm || '';
+    state.workspace.hrApplied = !!row.hrApplied;
+    if (row.hrAnswerlyPlate) {
+      const plate = reviveAssetFromIdb(row.hrAnswerlyPlate);
+      state.workspace.hrAnswerlyPlate = plate;
+      if (plate && (plate.blob || plate.file)) {
+        state.workspace.hrAnswerlyOutputBlob = plate.blob || plate.file;
+        ensureAssetDisplayUrl(plate);
+        if (plate.url) state.workspace.hrAnswerlyOutputUrl = plate.url;
+      }
+    }
     state.workspace.ratings = Object.assign({}, row.ratings || {});
     state.workspace.promptBaselines = Object.assign({}, row.promptBaselines || {});
     state.workspace.promptManualEdit = Object.assign({}, row.promptManualEdit || {});
@@ -7361,7 +7450,8 @@
     const cur = resolveAnswerlyQuality(modelId);
     return '<label class="wr-quality-label" title="GPT Image only. Default is high."' +
       (opts.length ? '' : ' hidden') + '>Img quality ' +
-      '<select class="wr-quality-select"' + (opts.length ? '' : ' disabled') + '>' +
+      '<select class="wr-quality-select" id="wr-quality-select" name="wr-quality"' +
+        (opts.length ? '' : ' disabled') + '>' +
       opts.map((q) =>
         '<option value="' + esc(q) + '"' + (q === cur ? ' selected' : '') + '>' + esc(q) + '</option>'
       ).join('') +
@@ -7396,7 +7486,8 @@
     const opts = answerlyThinkingOptions(modelId);
     const cur = resolveAnswerlyThinking(modelId);
     return '<label class="wr-thinking-label"' + (opts.length ? '' : ' hidden') + '>Thinking ' +
-      '<select class="wr-thinking-select"' + (opts.length ? '' : ' disabled') + '>' +
+      '<select class="wr-thinking-select" id="wr-thinking-select" name="wr-thinking"' +
+        (opts.length ? '' : ' disabled') + '>' +
         opts.map((lvl) =>
           '<option value="' + esc(lvl) + '"' + (lvl === cur ? ' selected' : '') + '>' +
             esc(lvl.charAt(0).toUpperCase() + lvl.slice(1)) + '</option>'
@@ -8996,36 +9087,70 @@
           ts: out.generatedAt || Date.now()
         });
       }
-      assets.output = Object.assign({}, out, {
-        blob: outBlob,
-        masterBlob: outBlob,
-        url: outUrl,
-        _blobRef: outBlob,
-        model: model,
-        size: imageSize,
-        workflow: 'image-edit-workflow',
-        w: dims ? dims.w : out.w,
-        h: dims ? dims.h : out.h,
-        executionId: thisExecId || out.executionId || '',
-        generatedAt: Date.now()
-      });
-      assets.outputHistory.push({
-        url: outUrl,
-        blob: outBlob,
-        name: assets.output.name || 'output.png',
-        w: assets.output.w || 0,
-        h: assets.output.h || 0,
-        label: 'Edit ' + assets.outputHistory.length,
-        ts: Date.now()
-      });
+      const hrAnnotate = isHumanRefAnnotateShot(shotIndex);
+      if (hrAnnotate) {
+        // Annotate edits the Answerly plate only — keep Apply export (burned arrows) intact.
+        if (state.workspace.hrAnswerlyOutputUrl) {
+          try { URL.revokeObjectURL(state.workspace.hrAnswerlyOutputUrl); } catch (_) { /* */ }
+        }
+        state.workspace.hrAnswerlyOutputBlob = outBlob;
+        state.workspace.hrAnswerlyOutputUrl = outUrl;
+        state.workspace.hrPlateRestoreKey = '';
+        if (window.HumanRefPlayground && typeof window.HumanRefPlayground.loadAnswerlyOutput === 'function') {
+          try { await window.HumanRefPlayground.loadAnswerlyOutput(outBlob); } catch (_) { /* */ }
+        }
+        // Do not overwrite assets.output when it is the finished Apply PNG.
+        if (!(assets.output && assets.output.fromHumanRef)) {
+          assets.output = {
+            blob: outBlob,
+            masterBlob: outBlob,
+            url: outUrl,
+            _blobRef: outBlob,
+            name: 'human-ref-plate.png',
+            model: model,
+            size: imageSize,
+            workflow: 'image-edit-workflow',
+            w: dims ? dims.w : (out.w || 0),
+            h: dims ? dims.h : (out.h || 0),
+            executionId: thisExecId || '',
+            generatedAt: Date.now(),
+            fromHumanRefPlate: true
+          };
+        }
+        try { await persistCurrentReplaceDraft(); } catch (_) { /* */ }
+        showToast('Annotated edit applied to the Answerly plate.', false);
+      } else {
+        assets.output = Object.assign({}, out, {
+          blob: outBlob,
+          masterBlob: outBlob,
+          url: outUrl,
+          _blobRef: outBlob,
+          model: model,
+          size: imageSize,
+          workflow: 'image-edit-workflow',
+          w: dims ? dims.w : out.w,
+          h: dims ? dims.h : out.h,
+          executionId: thisExecId || out.executionId || '',
+          generatedAt: Date.now()
+        });
+        assets.outputHistory.push({
+          url: outUrl,
+          blob: outBlob,
+          name: assets.output.name || 'output.png',
+          w: assets.output.w || 0,
+          h: assets.output.h || 0,
+          label: 'Edit ' + assets.outputHistory.length,
+          ts: Date.now()
+        });
+        if (state.workspace.mode === 'replace' && typeof saveReplaceOutputDraft === 'function') {
+          saveReplaceOutputDraft(state.workspace.ean, shotIndex, assets.output);
+        }
+        if (typeof mdimOnShotOutputChanged === 'function') {
+          mdimOnShotOutputChanged(shotIndex);
+        }
+        showToast('Annotated edit applied to D.', false);
+      }
       assets.error = null;
-      if (state.workspace.mode === 'replace' && typeof saveReplaceOutputDraft === 'function') {
-        saveReplaceOutputDraft(state.workspace.ean, shotIndex, assets.output);
-      }
-      if (typeof mdimOnShotOutputChanged === 'function') {
-        mdimOnShotOutputChanged(shotIndex);
-      }
-      showToast('Annotated edit applied to D.', false);
     } catch (err) {
       if (err && (err.code === 'cancelled' || /cancelled|canceled/i.test(err.message || ''))) {
         showToast('Annotation edit cancelled.', false);
@@ -9041,25 +9166,101 @@
     }
   }
 
+  /** Canvas Extension plate only — never the Apply-to-export PNG (arrows already burned in). */
+  function getHumanRefAnswerlyPlate(shotIndex) {
+    if (!state.workspace) return null;
+    const hrBlob = state.workspace.hrAnswerlyOutputBlob;
+    if (hrBlob) {
+      const out = {
+        blob: hrBlob,
+        file: hrBlob,
+        url: state.workspace.hrAnswerlyOutputUrl || '',
+        name: 'human-ref-plate.png',
+        fromHumanRefPlate: true,
+        _blobRef: hrBlob
+      };
+      if (!out.url) {
+        try {
+          out.url = URL.createObjectURL(hrBlob);
+          state.workspace.hrAnswerlyOutputUrl = out.url;
+        } catch (_) { /* */ }
+      }
+      return out.url ? out : null;
+    }
+    const ao = window.HumanRef && window.HumanRef.state && window.HumanRef.state.answerlyOutput;
+    if (ao && (ao.blob || ao.file || ao.url)) {
+      const out = {
+        blob: ao.blob || ao.file || null,
+        file: ao.file || ao.blob || null,
+        url: ao.url || '',
+        name: 'human-ref-plate.png',
+        fromHumanRefPlate: true
+      };
+      ensureAssetDisplayUrl(out);
+      if (out.blob && !state.workspace.hrAnswerlyOutputBlob) {
+        state.workspace.hrAnswerlyOutputBlob = out.blob;
+      }
+      return out.url ? out : null;
+    }
+    return null;
+  }
+
+  function isHumanRefAnnotateShot(shotIndex) {
+    if (!state.workspace) return false;
+    const t = taskByEan(state.workspace.ean);
+    const shot = shotListFor(t)[shotIndex];
+    return isHumanRefWorkbenchShot(shot) || !!state.workspace.hrAnswerlyReady;
+  }
+
+  /**
+   * Annotate source image.
+   * Human Ref: always the Answerly plate (pre-Apply). Never the burned Apply export.
+   * Other shots: D output as usual.
+   */
+  function ensureAnnotateOutputSource(shotIndex) {
+    const assets = shotAssets(shotIndex);
+    if (!assets) return null;
+
+    if (isHumanRefAnnotateShot(shotIndex)) {
+      return getHumanRefAnswerlyPlate(shotIndex);
+    }
+
+    let out = assets.output;
+    if (out) ensureAssetDisplayUrl(out);
+    return (out && out.url) ? out : null;
+  }
+
   function openOutputAnnotateModal(shotIndex) {
     const assets = shotAssets(shotIndex);
-    const out = assets && assets.output;
+    const hrPlateMode = isHumanRefAnnotateShot(shotIndex);
+    const out = ensureAnnotateOutputSource(shotIndex);
     if (!out || !out.url) {
-      showToast('Generate an image in D first to annotate.', false, { error: true });
+      showToast(
+        hrPlateMode
+          ? 'Run Canvas Extension first, then Annotate the Answerly plate.'
+          : 'Generate an image in D first to annotate.',
+        false,
+        { error: true }
+      );
       return;
     }
 
-    if (!Array.isArray(assets.outputHistory)) assets.outputHistory = [];
-    if (out.url && !assets.outputHistory.some((h) => h && h.url === out.url)) {
-      assets.outputHistory.push({
-        url: out.url,
-        blob: out.blob || out.masterBlob || null,
-        name: out.name || 'output.png',
-        w: out.w || 0,
-        h: out.h || 0,
-        label: assets.outputHistory.length ? ('Gen ' + (assets.outputHistory.length + 1)) : 'Original',
-        ts: out.generatedAt || Date.now()
-      });
+    // Human Ref annotate history stays on the plate; do not mix with Apply export history.
+    if (!hrPlateMode) {
+      if (!Array.isArray(assets.outputHistory)) assets.outputHistory = [];
+      if (out.url && !assets.outputHistory.some((h) => h && h.url === out.url)) {
+        assets.outputHistory.push({
+          url: out.url,
+          blob: out.blob || out.masterBlob || null,
+          name: out.name || 'output.png',
+          w: out.w || 0,
+          h: out.h || 0,
+          label: assets.outputHistory.length ? ('Gen ' + (assets.outputHistory.length + 1)) : 'Original',
+          ts: out.generatedAt || Date.now()
+        });
+      }
+    } else if (!Array.isArray(assets.outputHistory)) {
+      assets.outputHistory = [];
     }
 
     let activeSource = {
@@ -9107,13 +9308,13 @@
                 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M20 20H7L3 16a2 2 0 010-2.83l9.17-9.17a2 2 0 012.83 0l6 6a2 2 0 010 2.83L14 20"/></svg>' +
                 '<span>Eraser</span>' +
               '</button>' +
-              '<label class="wr-ann-size-row">' +
+              '<label class="wr-ann-size-row" for="wr-ann-size">' +
                 '<span>Size</span>' +
-                '<input type="range" class="wr-ann-size-slider" data-wr-ann-size min="8" max="120" value="40">' +
+                '<input type="range" id="wr-ann-size" name="wr-ann-size" class="wr-ann-size-slider" data-wr-ann-size min="8" max="120" value="40">' +
               '</label>' +
               '<button type="button" class="wr-ann-clear-btn" data-wr-ann-clear>Clear</button>' +
-              '<label class="wr-ann-compare-toggle" title="Compare current image with previous generation">' +
-                '<input type="checkbox" data-wr-ann-compare>' +
+              '<label class="wr-ann-compare-toggle" for="wr-ann-compare" title="Compare current image with previous generation">' +
+                '<input type="checkbox" id="wr-ann-compare" name="wr-ann-compare" data-wr-ann-compare>' +
                 '<span>Compare previous</span>' +
               '</label>' +
               '<p class="wr-ann-helper">Saved as a black-and-white mask the same size as the image.</p>' +
@@ -9121,7 +9322,7 @@
           '</div>' +
           '<div class="wr-annotate-field">' +
             '<label class="wr-annotate-label" for="wr-ann-instructions">Edit Instructions <span class="wr-annotate-req">*</span></label>' +
-            '<textarea id="wr-ann-instructions" class="wr-annotate-instructions" rows="3" placeholder="Text description of the edits to make (e.g., \'Add a wizard hat\', \'Change background to beach\')"></textarea>' +
+            '<textarea id="wr-ann-instructions" name="wr-ann-instructions" class="wr-annotate-instructions" rows="3" placeholder="Text description of the edits to make (e.g., \'Add a wizard hat\', \'Change background to beach\')"></textarea>' +
           '</div>' +
           '<div class="wr-annotate-options">' +
             '<div class="wr-annotate-opt-group">' +
@@ -10179,6 +10380,9 @@
     state.workspace.mdimDbChecked = false;
     state.workspace.mdimDbAvailable = false;
     state.workspace.mdimDbDoc = null;
+    state.workspace.hrDbChecked = false;
+    state.workspace.hrDbAvailable = false;
+    state.workspace.hrDbDoc = null;
   }
 
   function mdimPrefetchBaseOptions(options) {
@@ -10698,6 +10902,10 @@
         state.workspace.hrExtensionBusy = false;
         state.workspace.hrAnswerlyInputUrl = '';
         state.workspace.hrAnswerlyOutputUrl = '';
+        state.workspace.hrAnswerlyOutputBlob = null;
+        state.workspace.hrAnswerlyPlate = null;
+        state.workspace.hrPlateRestoreKey = '';
+        state.workspace.hrPlateRestoring = false;
         state.workspace.hrLoadedKey = '';
         if (window.HumanRefPlayground.writeStoredBaseKey) {
           window.HumanRefPlayground.writeStoredBaseKey(t && t.ean, key);
@@ -10752,6 +10960,75 @@
     });
   }
 
+  /**
+   * Restore the Answerly plate (not Apply export) + arrow JSON.
+   * Apply export already has arrows burned in — never load that as the stage plate.
+   * Avoids renderWorkspace() here to prevent remount → restore → remount loops.
+   */
+  function tryRestoreHumanRefAnswerlyPlate(ean, key, shotIndex) {
+    if (!state.workspace || !window.HumanRefPlayground) return false;
+
+    // Revive plate from IDB draft asset once.
+    if (!state.workspace.hrAnswerlyOutputBlob && state.workspace.hrAnswerlyPlate) {
+      const revived = state.workspace.hrAnswerlyPlate.blob || state.workspace.hrAnswerlyPlate.file
+        ? state.workspace.hrAnswerlyPlate
+        : reviveAssetFromIdb(state.workspace.hrAnswerlyPlate);
+      if (revived && (revived.blob || revived.file)) {
+        state.workspace.hrAnswerlyOutputBlob = revived.blob || revived.file;
+        ensureAssetDisplayUrl(revived);
+        if (revived.url) state.workspace.hrAnswerlyOutputUrl = revived.url;
+      }
+    }
+
+    const plate = getHumanRefAnswerlyPlate(shotIndex);
+    const blob = plate && (plate.blob || plate.file);
+    const hasDbArrows = !!(state.workspace.hrDbDoc && Array.isArray(state.workspace.hrDbDoc.arrows));
+    const wantRestore = !!blob && (!!state.workspace.hrAnswerlyReady || !!state.workspace.hrApplied || hasDbArrows || !!state.workspace.hrAnswerlyOutputBlob);
+    if (!wantRestore || !blob) return false;
+
+    const restoreKey = String(ean || '') + '|' + String(key || state.workspace.hrBaseKey || '') + '|plate';
+    const liveAo = window.HumanRef && window.HumanRef.state && window.HumanRef.state.answerlyOutput;
+    const alreadyLive = !!(liveAo && liveAo.url) &&
+      state.workspace.hrLoadedEan === ean &&
+      state.workspace.hrPlateRestoreKey === restoreKey;
+
+    state.workspace.hrAnswerlyReady = true;
+    state.workspace.hrCanvasReady = true;
+    state.workspace.hrDimsReady = true;
+    state.workspace.hrHasCutout = true;
+    state.workspace.hrPivotSet = true;
+    state.workspace.hrLoadedKey = key || state.workspace.hrBaseKey || 'plate';
+    state.workspace.hrLoadedEan = ean;
+
+    if (alreadyLive) {
+      if (state.workspace.hrDraft && window.HumanRefPlayground.syncDraftIntoEngine) {
+        window.HumanRefPlayground.syncDraftIntoEngine(state.workspace.hrDraft);
+      }
+      return true;
+    }
+
+    if (state.workspace.hrPlateRestoring) return true;
+    state.workspace.hrPlateRestoring = true;
+    state.workspace.hrPlateRestoreKey = restoreKey;
+
+    window.HumanRefPlayground.loadAnswerlyOutput(blob).then(function () {
+      if (!state.workspace || state.workspace.ean !== ean) return;
+      if (state.workspace.hrDraft && window.HumanRefPlayground.syncDraftIntoEngine) {
+        window.HumanRefPlayground.syncDraftIntoEngine(state.workspace.hrDraft);
+      }
+      const root = els.workspace && els.workspace.querySelector('[data-hr-root]');
+      if (root && window.HumanRefPlayground.refreshSide) {
+        try { window.HumanRefPlayground.refreshSide(root); } catch (_) { /* */ }
+      }
+    }).catch(function (err) {
+      console.warn('[human-ref] restore Answerly plate', err);
+      if (state.workspace) state.workspace.hrPlateRestoreKey = '';
+    }).then(function () {
+      if (state.workspace) state.workspace.hrPlateRestoring = false;
+    });
+    return true;
+  }
+
   function ensureHumanRefDefaultBaseThenMount(t, shots, si) {
     const options = mdimBaseOptions(t, shots, si);
     const ean = String((t && t.ean) || (state.workspace && state.workspace.ean) || '');
@@ -10768,6 +11045,10 @@
       state.workspace.hrAnswerlyReady = false;
       state.workspace.hrDimsReady = false;
       state.workspace.hrExtensionBusy = false;
+      state.workspace.hrApplied = false;
+      state.workspace.hrDbChecked = false;
+      state.workspace.hrDbAvailable = false;
+      state.workspace.hrDbDoc = null;
       if (state.workspace.hrAnswerlyInputUrl) {
         try { URL.revokeObjectURL(state.workspace.hrAnswerlyInputUrl); } catch (_) { /* */ }
       }
@@ -10776,17 +11057,46 @@
       }
       state.workspace.hrAnswerlyInputUrl = '';
       state.workspace.hrAnswerlyOutputUrl = '';
+      state.workspace.hrAnswerlyOutputBlob = null;
+      state.workspace.hrAnswerlyPlate = null;
+      state.workspace.hrPlateRestoreKey = '';
+      state.workspace.hrPlateRestoring = false;
       state.workspace.hrBaseKey = '';
     }
     if (!state.workspace.hrBaseKey) {
-      const stored = window.HumanRefPlayground.readStoredBaseKey
+      const fromDoc = state.workspace.hrDbDoc && state.workspace.hrDbDoc.baseKey;
+      const stored = fromDoc || (window.HumanRefPlayground.readStoredBaseKey
         ? window.HumanRefPlayground.readStoredBaseKey(ean)
-        : '';
+        : '');
       const storedOk = stored && options.some(function (o) { return String(o.value) === String(stored); });
       state.workspace.hrBaseKey = storedOk ? stored : (mdimDefaultBaseKey(options, t) || '');
     }
+
+    // Revive plate before mount so the HTML unlocks labels in one pass (no remount loop).
+    if (!state.workspace.hrAnswerlyOutputBlob && state.workspace.hrAnswerlyPlate) {
+      const revived = reviveAssetFromIdb(state.workspace.hrAnswerlyPlate) || state.workspace.hrAnswerlyPlate;
+      if (revived && (revived.blob || revived.file)) {
+        state.workspace.hrAnswerlyOutputBlob = revived.blob || revived.file;
+        ensureAssetDisplayUrl(revived);
+        if (revived.url) state.workspace.hrAnswerlyOutputUrl = revived.url;
+      }
+    }
+    if (state.workspace.hrAnswerlyOutputBlob || state.workspace.hrApplied || state.workspace.hrDbDoc) {
+      if (state.workspace.hrAnswerlyOutputBlob || state.workspace.hrApplied) {
+        state.workspace.hrAnswerlyReady = true;
+        state.workspace.hrCanvasReady = true;
+        state.workspace.hrDimsReady = true;
+        state.workspace.hrHasCutout = true;
+        state.workspace.hrPivotSet = true;
+      }
+    }
+
     mountHumanRefWorkbench();
     const key = state.workspace.hrBaseKey;
+
+    // Prefer restoring the Answerly plate + arrows (never the burned Apply export).
+    if (tryRestoreHumanRefAnswerlyPlate(ean, key, si)) return;
+
     if (!key) return;
     // Already showing this EAN + base in the live engine — keep cutout / pose / Answerly.
     const liveProduct = window.HumanRef && window.HumanRef.state && window.HumanRef.state.product;
@@ -10885,6 +11195,10 @@
     }
     state.workspace.hrAnswerlyInputUrl = '';
     state.workspace.hrAnswerlyOutputUrl = '';
+    state.workspace.hrAnswerlyOutputBlob = null;
+    state.workspace.hrAnswerlyPlate = null;
+    state.workspace.hrPlateRestoreKey = '';
+    state.workspace.hrPlateRestoring = false;
     state.workspace.hrAnswerlyReady = false;
     state.workspace.hrDimsReady = false;
     state.workspace.hrCanvasReady = false;
@@ -10892,6 +11206,12 @@
     state.workspace.hrPivotSet = false;
     state.workspace.hrExtensionBusy = false;
     state.workspace.hrLoadedKey = '';
+    state.workspace.hrApplied = false;
+    // Keep the export PNG if present, but don't auto-restore it as the live plate after Reset.
+    const resetAssets = shotAssets(shotIndex != null ? shotIndex : state.workspaceShot);
+    if (resetAssets && resetAssets.output && resetAssets.output.fromHumanRef) {
+      resetAssets.output.fromHumanRef = false;
+    }
     persistCurrentReplaceDraft();
 
     const shots = shotListFor(t);
@@ -11054,11 +11374,23 @@
         if (state.workspace.hrAnswerlyOutputUrl) {
           try { URL.revokeObjectURL(state.workspace.hrAnswerlyOutputUrl); } catch (_) { /* */ }
         }
+        state.workspace.hrAnswerlyOutputBlob = outBlob;
         state.workspace.hrAnswerlyOutputUrl = URL.createObjectURL(outBlob);
+        state.workspace.hrAnswerlyPlate = {
+          blob: outBlob,
+          file: outBlob,
+          name: 'human-ref-plate.png',
+          fromHumanRefPlate: true
+        };
+        state.workspace.hrPlateRestoreKey = '';
 
         await window.HumanRefPlayground.loadAnswerlyOutput(outBlob);
         state.workspace.hrAnswerlyReady = true;
         state.workspace.hrCanvasReady = true;
+        // Unlock Apply immediately — Fix dims is optional label polish, not a hard gate.
+        state.workspace.hrDimsReady = true;
+        state.workspace.hrHasCutout = true;
+        state.workspace.hrPivotSet = true;
         state.workspace.hrExtensionBusy = false;
         state.workspace.hrLoadedEan = String(state.workspace.ean || '');
         state.workspace.panelOpen = true;
@@ -11067,7 +11399,7 @@
         markRenderInProgress(state.workspace.ean);
         persistCurrentReplaceDraft();
 
-        showToast('Answerly plate loaded — adjust labels, then Apply to export.', false);
+        showToast('Answerly plate loaded — adjust labels if needed, then Apply to export.', false);
         renderWorkspace();
         return { job: job, outputBlob: outBlob };
       } finally {
@@ -11086,9 +11418,18 @@
       showToast('Run Canvas Extension (Answerly) first, then Apply to export.', false);
       return;
     }
+    // Soft-unlock: Canvas Extension is enough to Apply; dims step is optional.
+    if (!state.workspace.hrDimsReady && state.workspace.hrAnswerlyReady) {
+      state.workspace.hrDimsReady = true;
+      state.workspace.hrHasCutout = true;
+      state.workspace.hrPivotSet = true;
+    }
     if (!state.workspace.hrDimsReady) {
       showToast('Finish Fix dimensions (step 4), then Apply to export.', false);
       return;
+    }
+    if (window.HumanRefPlayground.pullDraftFromEngine) {
+      window.HumanRefPlayground.pullDraftFromEngine(state.workspace);
     }
     const outBlob = await window.HumanRefPlayground.exportPngBlob();
     if (!outBlob) throw new Error('PNG encode failed');
@@ -11146,7 +11487,24 @@
     state.workspace.outputs[shotIndex] = true;
     clearShotRating(shotIndex);
     state.workspace.panelOpen = true;
-    showToast('Human Reference applied to export. Rate this image in Detail & Compare (4–5★) before zip.', false);
+    state.workspace.hrApplied = true;
+
+    // Apply = save arrows/text JSON to Prompt DB (same idea as M-DIM).
+    let dbNote = '';
+    try {
+      await saveHrJsonToPromptDb(ean, state.workspace.hrDraft);
+      dbNote = ' Prompt DB updated.';
+    } catch (err) {
+      dbNote = ' JSON was not saved: ' + ((err && err.message) || err);
+    }
+    try {
+      await persistCurrentReplaceDraft();
+    } catch (_) { /* soft */ }
+    showToast(
+      'Human Reference applied to export.' + dbNote + ' Rate this image in Detail & Compare (4–5★) before zip.',
+      false,
+      dbNote.indexOf('not saved') >= 0 ? { error: true } : undefined
+    );
     renderWorkspace();
   }
 
@@ -11389,6 +11747,171 @@
       state.workspace.mdimDbAvailable = false;
       if (!state.workspace.mdimDraft && window.MdimPlayground) {
         window.MdimPlayground.ensureDraft(state.workspace, taskByEan(ean));
+      }
+    }
+  }
+
+  function hrJsonPayload(ean, draft) {
+    const d = draft || {};
+    const layoutVer = (window.HumanRefPlayground && window.HumanRefPlayground.LAYOUT_VERSION) ||
+      d.layoutVersion || 1;
+    const Core = window.MdimCore;
+    const style = Object.assign(
+      {},
+      (Core && Core.DEFAULT_STYLE) || {},
+      d.style || {}
+    );
+    return {
+      version: d.version || 1,
+      kind: 'human-ref',
+      code: 'H-REF',
+      ean: String(ean || d.ean || ''),
+      baseKey: String((state.workspace && state.workspace.hrBaseKey) || d.baseKey || ''),
+      heightCm: String((state.workspace && state.workspace.hrHeightCm) || d.heightCm || ''),
+      sourceFields: d.sourceFields || {},
+      arrows: Array.isArray(d.arrows) ? d.arrows.map(function (a) { return Object.assign({}, a); }) : [],
+      style: style,
+      layoutVersion: layoutVer
+    };
+  }
+
+  async function saveHrJsonToPromptDb(ean, draft) {
+    if (!PROMPT_DB_URL) throw new Error('PROMPT_DB_URL is not set.');
+    const id = String(ean || '').replace(/\D/g, '');
+    if (!id) throw new Error('EAN is required to save H-REF JSON.');
+    const author = String(state.author || '').trim();
+    if (!author) throw new Error('Set your author name before Apply to export (needed for Prompt DB).');
+    const ver = await pingPromptDbVersion();
+    if (ver < 21) {
+      throw new Error(
+        'Prompt DB web app is outdated (v' + (ver || '?') + ', need v21+ for H-REF). ' +
+        'Copy dashboard/apps-script-prompt-db/Code.gs → Deploy → New version.'
+      );
+    }
+    const json = JSON.stringify(hrJsonPayload(id, draft));
+    const uploadId = 'h' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
+    const chunks = splitPromptForJsonp(json, 1400);
+    for (let i = 0; i < chunks.length; i++) {
+      await jsonp(
+        [
+          'action=promptChunk',
+          'uploadId=' + encodeURIComponent(uploadId),
+          'i=' + i,
+          'n=' + chunks.length,
+          'data=' + encodeURIComponent(chunks[i])
+        ].join('&'),
+        45000,
+        PROMPT_DB_URL
+      );
+    }
+    const data = await jsonp(
+      [
+        'action=hrSave',
+        'ean=' + encodeURIComponent(id),
+        'author=' + encodeURIComponent(author),
+        'appVersion=' + encodeURIComponent(APP_VERSION),
+        'uploadId=' + encodeURIComponent(uploadId)
+      ].join('&'),
+      60000,
+      PROMPT_DB_URL
+    );
+    state.workspace.hrDbAvailable = true;
+    const payload = hrJsonPayload(id, draft);
+    state.workspace.hrDbDoc = payload;
+    state.workspace.hrDbChecked = true;
+    state.workspace.hrApplied = true;
+    if (state.workspace.hrDraft) {
+      state.workspace.hrDraft._fromDb = true;
+      state.workspace.hrDraft._applied = true;
+      state.workspace.hrDraft.arrows = payload.arrows;
+      state.workspace.hrDraft.style = payload.style;
+      state.workspace.hrDraft.layoutVersion = payload.layoutVersion;
+    }
+    return data;
+  }
+
+  async function fetchHrJsonFromPromptDb(ean) {
+    if (!PROMPT_DB_URL) return null;
+    const id = String(ean || '').replace(/\D/g, '');
+    if (!id) return null;
+    const ver = await pingPromptDbVersion();
+    if (ver < 21) return null;
+    const data = await jsonp(
+      'action=hrGet&ean=' + encodeURIComponent(id),
+      45000,
+      PROMPT_DB_URL
+    );
+    if (!(data && data.found && data.json)) return null;
+    try {
+      const doc = JSON.parse(String(data.json));
+      if (!doc || typeof doc !== 'object') return null;
+      return doc;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function applyHrDocToWorkspace(doc, t) {
+    if (!state.workspace || !doc) return;
+    const Core = window.MdimCore;
+    const layoutVer = (window.HumanRefPlayground && window.HumanRefPlayground.LAYOUT_VERSION) ||
+      doc.layoutVersion || 1;
+    const base = (Core && typeof Core.emptyDoc === 'function') ? Core.emptyDoc() : {
+      version: 1,
+      sourceFields: {},
+      arrows: [],
+      style: {}
+    };
+    state.workspace.hrDraft = Object.assign(base, {
+      version: doc.version || 1,
+      kind: 'human-ref',
+      code: 'H-REF',
+      ean: String((t && t.ean) || doc.ean || state.workspace.ean || ''),
+      baseKey: String(doc.baseKey || state.workspace.hrBaseKey || ''),
+      heightCm: String(doc.heightCm || state.workspace.hrHeightCm || ''),
+      sourceFields: doc.sourceFields || {
+        productSize: (window.HumanRefPlayground && window.HumanRefPlayground.sizeLabelFromTask)
+          ? window.HumanRefPlayground.sizeLabelFromTask(t)
+          : String((t && t.size) || ''),
+        productDimensions: '',
+        productWeightKg: '',
+        productCapacity: ''
+      },
+      arrows: Array.isArray(doc.arrows) ? doc.arrows.map(function (a) { return Object.assign({}, a); }) : [],
+      style: Object.assign({}, (Core && Core.DEFAULT_STYLE) || {}, doc.style || {}),
+      layoutVersion: layoutVer,
+      _fromDb: true
+    });
+    if (doc.baseKey) state.workspace.hrBaseKey = String(doc.baseKey);
+    if (doc.heightCm != null && String(doc.heightCm).trim() !== '') {
+      state.workspace.hrHeightCm = String(doc.heightCm);
+    }
+    state.workspace.hrDbDoc = doc;
+    state.workspace.hrDbAvailable = true;
+    state.workspace.hrApplied = true;
+  }
+
+  /** Prefer Prompt DB H-REF JSON when present (Apply completed); else keep local draft. */
+  async function hydrateHrDraftForEan(forceDb) {
+    if (!state.workspace ||
+        (state.workspace.mode !== 'replace' && state.workspace.mode !== 'primary')) return;
+    const ean = state.workspace.ean;
+    const t = taskByEan(ean);
+    if (state.workspace.hrDbChecked && !forceDb) return;
+    state.workspace.hrDbChecked = true;
+    try {
+      const doc = await fetchHrJsonFromPromptDb(ean);
+      state.workspace.hrDbAvailable = !!doc;
+      state.workspace.hrDbDoc = doc || null;
+      if (doc) {
+        applyHrDocToWorkspace(doc, t);
+      } else if (!state.workspace.hrDraft && window.HumanRefPlayground) {
+        window.HumanRefPlayground.ensureDraft(state.workspace, t);
+      }
+    } catch (err) {
+      state.workspace.hrDbAvailable = false;
+      if (!state.workspace.hrDraft && window.HumanRefPlayground) {
+        window.HumanRefPlayground.ensureDraft(state.workspace, taskByEan(ean));
       }
     }
   }
@@ -15622,6 +16145,8 @@
       restoreReplaceDraftsIntoWorkspace().then(function () {
         return hydrateMdimDraftForEan(false);
       }).then(function () {
+        return hydrateHrDraftForEan(false);
+      }).then(function () {
         if (state.workspace && state.workspace.mode === 'replace') renderWorkspace();
       }).catch(function () { /* soft */ });
       if (isMtsTask(t)) {
@@ -15643,6 +16168,8 @@
       ensurePrimaryState(t);
       restorePrimaryDraftsIntoWorkspace().then(function () {
         return hydrateMdimDraftForEan(false);
+      }).then(function () {
+        return hydrateHrDraftForEan(false);
       }).then(function () {
         if (state.workspace && state.workspace.mode === 'primary') renderWorkspace();
       }).catch(function () { /* soft */ });
