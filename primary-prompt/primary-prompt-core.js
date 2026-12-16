@@ -766,6 +766,23 @@
     parts.push('- The product from ' + productRange + '.');
     if (hasA3) parts.push('- ' + a3Ref + ' only as explicitly instructed.');
     parts.push('');
+    // Close-up and top-down are zoomed or cropped. Do not add the height rule to those shots.
+    if (cls.kind !== 'closeup' && cls.kind !== 'topdown') {
+      parts.push('The complete product must occupy approximately 80% of the total output image height, measured from its lowest visible point to its highest visible point.');
+      parts.push('');
+      parts.push('Target occupancy: 80% of the canvas height.');
+      parts.push('');
+      parts.push('Keep the entire product visible, including all extremities.');
+      parts.push('');
+      parts.push('Position the product centrally within the image, maintaining balanced margins on all four sides.');
+      parts.push('');
+      parts.push('The product must be large enough to appear as the dominant hero subject, with sufficient surrounding background visible to preserve the original environment.');
+      parts.push('');
+      parts.push('Measure product occupancy against the complete output canvas, not against the available foreground area or background region.');
+      parts.push('');
+      parts.push('This is a required composition constraint, not an approximate styling preference.');
+      parts.push('');
+    }
 
     // CAMERA
     if (rotation) {
@@ -823,7 +840,11 @@
       } else {
         parts.push('- Keep the product at the angle named in the target shot below.');
       }
-      parts.push('- The product turns in place: same floor spot, same centre point, same footprint scale. Do not slide, shrink, enlarge, tilt or lift it.');
+      if (ctx.a1HasProduct) {
+        parts.push('- The product turns in place: same floor spot, same centre point, same footprint scale as ' + a1Ref + '. Do not slide, tilt or lift it.');
+      } else {
+        parts.push('- The product turns in place around its own vertical centre. Do not tilt or lift it.');
+      }
       parts.push('- Its apparent width changes only through true 3D foreshortening from the fixed camera. Never squeeze, stretch or warp its proportions to fit the frame.');
       parts.push('');
     }
