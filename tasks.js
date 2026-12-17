@@ -1246,32 +1246,25 @@
       if (out.length && /^[(&,]/.test(l)) out[out.length - 1] += ' ' + l;
       else out.push(l);
     });
-    return out.map((name) => ({ name })).filter((shot) => !isInfographicText(shot.name));
+    return out.map((name) => ({ name }));
   }
 
-  /** Shot or line that asks for an infographic — never generate or send to Answerly. */
-  function isInfographicText(text) {
-    return /infographic/i.test(String(text || ''));
-  }
-
-  function isInfographicShot(shot) {
-    if (!shot) return false;
-    if (typeof shot === 'string') return isInfographicText(shot);
-    return isInfographicText([
-      shot.name, shot.code, shot.family, shot.whatToShoot, shot.note, shot.sequence
-    ].join(' '));
-  }
-
-  function omitInfographicShots(list) {
-    return (list || []).filter((shot) => !isInfographicShot(shot));
-  }
-
-  /** Drop infographic lines from any prompt text (shot list, product detail, or template). */
+  /**
+   * Prompt C only. Shot names stay intact.
+   * Removes infographic instructions from the prompt text and keeps the rest of the line.
+   */
   function stripInfographicPrompt(text) {
-    const src = String(text || '');
+    let src = String(text || '');
     if (!/infographic/i.test(src)) return src;
-    const kept = src.split(/\r?\n/).filter((line) => !isInfographicText(line));
-    return kept.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    src = src.replace(/\s*[([][^)\]]*\binfographics?\b[^)\]]*[)\]]/gi, '');
+    src = src.replace(/\s*[-–—:]\s*infographics?\s+needed\b[^.\n]*/gi, '');
+    src = src.replace(/\binfographics?\b/gi, '');
+    src = src.replace(/\(\s*\)/g, '').replace(/\[\s*\]/g, '');
+    src = src.replace(/[ \t]{2,}/g, ' ');
+    src = src.replace(/[ \t]+([.,;:])/g, '$1');
+    src = src.replace(/[ \t]+\n/g, '\n');
+    src = src.replace(/\n{3,}/g, '\n\n');
+    return src.trim();
   }
 
   function allHttpUrls(text) {
@@ -2636,7 +2629,7 @@
   function mtsShotsFromPdpImages(images) {
     const list = (images || []).filter((img) => {
       const label = mtsImageSequenceLabel(img);
-      return img && img.contentUrl && !isMtsVideoSequence(label) && !isInfographicText(label);
+      return img && img.contentUrl && !isMtsVideoSequence(label);
     });
     const sorted = sortMtsByShotOrder(list, mtsImageSequenceLabel);
     const shots = sorted.map((img, i) => {
@@ -2657,7 +2650,7 @@
   }
 
   function mtsShotsFromFurniture(t) {
-    const raw = omitInfographicShots((t && t.shots) || []);
+    const raw = (t && t.shots) || [];
     const sorted = sortMtsByShotOrder(raw, (s) => s.name || '');
     const shots = sorted.map((s, i) => {
       const name = String(s.name || ('Shot ' + (i + 1))).trim();
@@ -2745,16 +2738,16 @@
       ? namingShotsForWorkspace()
       : null;
     if (naming && naming.length) {
-      return omitInfographicShots(naming.map((s, i) => ({
+      return naming.map((s, i) => ({
         seq: Number(s.seq) || i,
         name: s.name || ('Shot ' + (i + 1)),
         code: s.code || shotCodeOf(s, i),
         family: String(s.family || '').trim(),
         whatToShoot: String(s.whatToShoot || '').trim(),
         note: String(s.note || '').trim()
-      })));
+      }));
     }
-    const raw = omitInfographicShots((t && t.shots && t.shots.length)
+    const raw = (t && t.shots && t.shots.length)
       ? t.shots
       : [
           { name: 'Hero Front - White Background', code: 'MAIN' },
@@ -2762,7 +2755,7 @@
           { name: 'Hero Front', code: 'H-FR' },
           { name: 'Hero Close Up', code: 'D-CU' },
           { name: 'Product Dimension', code: 'M-DIM' }
-        ]);
+        ];
     return raw.map((s, i) => ({
       seq: s.seq != null ? s.seq : i + 1,
       name: s.name || ('Shot ' + (i + 1)),
@@ -4798,7 +4791,7 @@
     if (productLine) lines.push('', productLine);
     if (target) lines.push('', target);
     return {
-      text: lines.join('\n').replace(/\n{3,}/g, '\n\n').trim(),
+      text: stripInfographicPrompt(lines.join('\n').replace(/\n{3,}/g, '\n\n').trim()),
       slots: plan.slots,
       plan: plan,
       fromDb: !!(resolved.prompt && String(resolved.prompt).trim()),
@@ -4854,7 +4847,7 @@
       if (base) lines.push(base);
       if (productLine) lines.push('', productLine);
       return {
-        text: lines.join('\n').replace(/\n{3,}/g, '\n\n').trim(),
+        text: stripInfographicPrompt(lines.join('\n').replace(/\n{3,}/g, '\n\n').trim()),
         slots: plan.slots,
         plan: plan,
         fromDb: !!base,
@@ -4889,7 +4882,7 @@
       });
       const mtsText = applyA3CustomInstruction(mts.text, a3NoteMts, !!plan.hasA3, a3SlotMetaFromPlan(plan));
       return {
-        text: mtsText,
+        text: stripInfographicPrompt(mtsText),
         slots: plan.slots,
         plan: plan,
         fromDb: false,
@@ -4954,7 +4947,7 @@
     text = applyA3CustomInstruction(text, a3Note, !!plan.hasA3, a3SlotMetaFromPlan(plan));
 
     return {
-      text: text,
+      text: stripInfographicPrompt(text),
       slots: plan.slots,
       plan: plan,
       fromDb: fromDb,
@@ -11330,7 +11323,7 @@
       const taskForJob = taskByEan(state.workspace.ean) || { ean: state.workspace.ean };
       const shotsForJob = shotListFor(taskForJob);
       const shotForJob = shotsForJob[shotIndex] || { seq: shotIndex + 1, code: 'H-REF', name: 'Human scale reference' };
-      let prompt = stripInfographicPrompt(promptText);
+      let prompt = promptText;
       prompt += '\n\n---\nINPUT IMAGE 1 — `reference_image_url` — HUMAN REF PLATE (transparent PNG)';
 
       const body = Object.assign({
@@ -12065,7 +12058,7 @@
     if (color) parts.push(color + ' colour/material');
 
     let sentence = parts.length ? ('Product to insert: ' + parts.join(', ') + '.') : '';
-    const detail = stripInfographicPrompt(String(t.detailDescription || '').trim());
+    const detail = String(t.detailDescription || '').trim();
     if (detail) sentence += (sentence ? ' ' : '') + 'Detail: ' + detail + (/[.!?]$/.test(detail) ? '' : '.');
     const size = String(t.size || '').trim();
     if (size && (!detail || detail.toLowerCase().indexOf(size.toLowerCase()) < 0)) {
@@ -12268,7 +12261,7 @@
       lines.push('INPUT IMAGE 1 prior look: ' + priorLook.replace(/^Prior product look:\s*/i, ''));
     }
 
-    const text = lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    const text = stripInfographicPrompt(lines.join('\n').replace(/\n{3,}/g, '\n\n').trim());
     return {
       text: text,
       // MAIN always surfaces as MAIN so authors can confirm the PDP Universal row.
