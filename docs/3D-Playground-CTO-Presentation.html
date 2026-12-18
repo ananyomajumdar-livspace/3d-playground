@@ -328,6 +328,98 @@
   }
   .arrow { color: var(--muted); font-size: 13px; font-weight: 600; }
 
+  .team-dash { margin-top: 4px; }
+  .team-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+  .team-head h2 { margin: 0; font-size: 18px; font-weight: 700; }
+  .team-head p { margin: 0; font-size: 13px; color: var(--muted); }
+  .team-hero {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr 1fr 1fr;
+    gap: 10px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+  .team-hero .auto-label {
+    margin: 0 0 4px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .team-hero .auto-n {
+    margin: 0;
+    font-size: 42px;
+    line-height: 1;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -0.03em;
+  }
+  .team-hero .auto-sub { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }
+  .team-hero .auto-sub i {
+    display: inline-block;
+    width: 7px; height: 7px; border-radius: 50%;
+    margin: 0 4px 0 0;
+    vertical-align: 1px;
+  }
+  .dot-auto { background: var(--accent); }
+  .dot-custom { background: var(--accent-2); }
+  .dot-unclass { background: #c5cdd4; }
+  .team-kpi { border-left: 1px solid var(--line); padding-left: 14px; }
+  .team-kpi .k { margin: 0; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .team-kpi .v { margin: 4px 0 0; font-size: 26px; font-weight: 700; letter-spacing: -0.03em; }
+  .team-kpi .s { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .team-mini {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .team-mini .k { margin: 0; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .team-mini .v { margin: 4px 0 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+  .team-mini .s { margin: 2px 0 0; font-size: 11.5px; color: var(--muted); }
+  .team-mini .good { color: var(--accent); }
+  .team-charts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .team-chart {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px 8px;
+  }
+  .team-chart-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .team-chart-top h3 { margin: 0; font-size: 13px; font-weight: 700; }
+  .team-chart-top .delta {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #b45309;
+    background: #fff7ed;
+    border-radius: 999px;
+    padding: 3px 8px;
+  }
+  .team-chart svg { width: 100%; height: 92px; display: block; }
+  .team-chart .axis { fill: #8a9690; font-size: 10px; }
+  .team-chart .legend { display: flex; gap: 12px; margin-top: 2px; font-size: 11px; color: var(--muted); }
+  .team-chart .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .team-chart .sw { width: 10px; height: 3px; border-radius: 2px; background: var(--accent); }
+  .team-chart .sw.avg { background: transparent; border-top: 2px dashed #9aa8a0; height: 0; }
+  @media (max-width: 720px) {
+    .team-hero, .team-grid, .team-charts { grid-template-columns: 1fr 1fr; }
+    .team-kpi { border-left: none; padding-left: 0; }
+  }
+
   .note {
     margin-top: 16px;
     font-size: 13px;
@@ -398,17 +490,17 @@
     <h1>A production system around generation — not another place to type prompts</h1>
     <p class="lead">Marketing teams had AI, but not the layer that manages work, writes the brief, validates the pack, and records human approval. That is what 3D Playground is for.</p>
     <div class="stat-row">
-      <div class="stat"><div class="n">72%</div><div class="l">autoprompt success — no manual prompt</div></div>
+      <div class="stat"><div class="n">70%</div><div class="l">autoprompt success — no manual prompt</div></div>
       <div class="stat warm"><div class="n">2×</div><div class="l">efficiency vs manual-intense process</div></div>
       <div class="stat"><div class="n">~1.6×</div><div class="l">iterations per image now</div></div>
       <div class="stat warm"><div class="n">~0</div><div class="l">human error on naming / pack specs</div></div>
     </div>
     <div class="grid">
       <div class="card"><div class="kicker">Ops</div><h3>Task management</h3><p>One interface for ready work, assignment, and active / completed — instead of hunting trackers and folders.</p></div>
-      <div class="card"><div class="kicker">Intelligence</div><h3>Prompt compiler</h3><p>Runtime prompts from product metadata — no AI writes the brief. <strong>72% autoprompt success</strong> without a manual prompt.</p></div>
+      <div class="card"><div class="kicker">Intelligence</div><h3>Prompt compiler</h3><p>Runtime prompts from product metadata — no AI writes the brief. <strong>70% autoprompt success</strong> without a manual prompt.</p></div>
       <div class="card"><div class="kicker">Memory</div><h3>Knowledge base + Prompt DB</h3><p>Shared Universal templates, rate &amp; approve history, and learning that survives the chat window.</p></div>
       <div class="card"><div class="kicker">Cost &amp; time</div><h3>Less manual work · faster lead time</h3><p><strong>2× efficiency</strong> vs a manual-intense process for rename / resize / scale / dims. Shorter lead time, fewer handoffs. Generation is less iterative — about <strong>~1.6× per image</strong> now, with almost <strong>nil human error</strong> on pack specs.</p></div>
-      <div class="card"><div class="kicker">Signal</div><h3>Analytics layer</h3><p>Personal production from approved output — week / month / all time — without mining sheets by hand.</p></div>
+      <div class="card"><div class="kicker">Signal</div><h3>Analytics layer</h3><p>Team and personal production from approved output — automatic rate, tries, quality — without mining sheets by hand.</p></div>
       <div class="card"><div class="kicker">Quality gate</div><h3>Human approval</h3><p>Rate, approve, and keep generation links — a person signs off before a set counts as done.</p></div>
     </div>
   </section>
@@ -431,13 +523,13 @@
     <p class="eyebrow">Solved today</p>
     <h1>What it solves today</h1>
     <div class="stat-row">
-      <div class="stat"><div class="n">72%</div><div class="l">autoprompt success</div></div>
+      <div class="stat"><div class="n">70%</div><div class="l">autoprompt success</div></div>
       <div class="stat warm"><div class="n">2×</div><div class="l">faster vs manual-intense process</div></div>
       <div class="stat"><div class="n">~1.6×</div><div class="l">iters / image (was many more)</div></div>
     </div>
     <ul class="clean">
       <li><strong>One place for work</strong> — see what’s ready, assign it, track active / completed</li>
-      <li><strong>Guided generation</strong> — runtime autoprompt into Answerly; <strong>72%</strong> of shots need no manual prompt</li>
+      <li><strong>Guided generation</strong> — runtime autoprompt into Answerly; <strong>70%</strong> of shots need no manual prompt</li>
       <li><strong>Time &amp; lead time</strong> — <strong>2× efficiency</strong> vs a manual-intense finishing process; shorter end-to-end lead time</li>
       <li><strong>Less iteration</strong> — about <strong>~1.6×</strong> per image now; almost <strong>nil human error</strong> on naming and pack specs</li>
       <li><strong>Special shots in-product</strong> — Human Scale and dimensions without paid software</li>
@@ -453,7 +545,7 @@
       <div class="card">
         <div class="kicker">Prompt compiler</div>
         <h3>Metadata in → locked brief out</h3>
-        <p>At generate time it reads shot intent, product height, and which references are present, then compiles a fixed “static tripod” prompt in code — <strong>no AI writes the prompt</strong>. Camera rules stay locked; only rotation / named intent changes. Almost always usable as-is — about <strong>72% success without a manual prompt</strong>.</p>
+        <p>At generate time it reads shot intent, product height, and which references are present, then compiles a fixed “static tripod” prompt in code — <strong>no AI writes the prompt</strong>. Camera rules stay locked; only rotation / named intent changes. Almost always usable as-is — about <strong>70% success without a manual prompt</strong>.</p>
       </div>
       <div class="card">
         <div class="kicker">Prompt DB</div>
@@ -479,7 +571,7 @@
     <h1>Runtime prompts from metadata — not from an LLM</h1>
     <div class="stat-row">
       <div class="stat">
-        <div class="n">72%</div>
+        <div class="n">70%</div>
         <div class="l">autoprompt success — no manual prompt</div>
       </div>
       <div class="stat warm">
@@ -553,6 +645,104 @@
 
   <!-- 8 -->
   <section class="slide" data-slide>
+    <p class="eyebrow">Team efficiency · Analytics</p>
+    <h1>Team stats since 5 Nov — automatic generation at 70%</h1>
+    <div class="team-dash">
+      <div class="team-head">
+        <h2>Team</h2>
+        <p>Since Thu 5 Nov · compared with prior period · weekends omitted</p>
+      </div>
+
+      <div class="team-hero">
+        <div>
+          <p class="auto-label">Automatic image generation</p>
+          <p class="auto-n">70%</p>
+          <p class="auto-sub">
+            <i class="dot-auto"></i>454 automatic ·
+            <i class="dot-custom"></i>195 custom ·
+            <i class="dot-unclass"></i>0 unclassified
+          </p>
+        </div>
+        <div class="team-kpi">
+          <p class="k">Images generated</p>
+          <p class="v">781</p>
+          <p class="s">649 approve · 132 Dimension</p>
+        </div>
+        <div class="team-kpi">
+          <p class="k">Per author</p>
+          <p class="v">78.1</p>
+        </div>
+        <div class="team-kpi">
+          <p class="k">Per working day</p>
+          <p class="v">24.4</p>
+          <p class="s">32 working days</p>
+        </div>
+      </div>
+
+      <div class="team-grid">
+        <div class="team-mini"><p class="k">Per working week</p><p class="v">111.6</p><p class="s">vs prior period</p></div>
+        <div class="team-mini"><p class="k">Average quality</p><p class="v good">4.5 · 90%</p><p class="s">out of 5</p></div>
+        <div class="team-mini"><p class="k">Average tries</p><p class="v">1.6</p><p class="s">per approved image</p></div>
+        <div class="team-mini"><p class="k">First-try rate</p><p class="v">64%</p><p class="s">approved on try 1</p></div>
+        <div class="team-mini"><p class="k">Images / product</p><p class="v">4.1</p><p class="s">189 products</p></div>
+      </div>
+
+      <div class="team-charts">
+        <div class="team-chart">
+          <div class="team-chart-top">
+            <h3>By week · Automatic</h3>
+          </div>
+          <svg viewBox="0 0 360 100" aria-label="Weekly automatic rate">
+            <line x1="28" y1="12" x2="28" y2="78" stroke="#e6e8ec" stroke-dasharray="3 3"/>
+            <line x1="78" y1="12" x2="78" y2="78" stroke="#e6e8ec" stroke-dasharray="3 3"/>
+            <line x1="128" y1="12" x2="128" y2="78" stroke="#e6e8ec" stroke-dasharray="3 3"/>
+            <text class="axis" x="20" y="10">V1.6</text>
+            <text class="axis" x="68" y="10">V1.8</text>
+            <text class="axis" x="118" y="10">V1.9</text>
+            <polyline fill="none" stroke="#0f6e56" stroke-width="2.2"
+              points="28,34 78,26 128,42 178,18 228,40 278,16 328,30"/>
+            <line x1="20" y1="31" x2="340" y2="31" stroke="#9aa8a0" stroke-dasharray="4 3"/>
+            <circle cx="28" cy="34" r="3" fill="#0f6e56"/>
+            <circle cx="78" cy="26" r="3" fill="#0f6e56"/>
+            <circle cx="128" cy="42" r="3" fill="#0f6e56"/>
+            <circle cx="178" cy="18" r="3" fill="#0f6e56"/>
+            <circle cx="228" cy="40" r="3" fill="#0f6e56"/>
+            <circle cx="278" cy="16" r="3" fill="#0f6e56"/>
+            <circle cx="328" cy="30" r="3" fill="#0f6e56"/>
+            <text class="axis" x="18" y="94">2 Nov</text>
+            <text class="axis" x="70" y="94">9 Nov</text>
+            <text class="axis" x="116" y="94">16 Nov</text>
+            <text class="axis" x="166" y="94">23 Nov</text>
+            <text class="axis" x="216" y="94">30 Nov</text>
+            <text class="axis" x="268" y="94">7 Dec</text>
+            <text class="axis" x="314" y="94">14 Dec</text>
+          </svg>
+          <div class="legend"><span><i class="sw"></i>Automatic</span><span><i class="sw avg"></i>Avg 70%</span></div>
+        </div>
+        <div class="team-chart">
+          <div class="team-chart-top">
+            <h3>By month · Automatic</h3>
+          </div>
+          <svg viewBox="0 0 360 100" aria-label="Monthly automatic rate">
+            <line x1="120" y1="12" x2="120" y2="78" stroke="#e6e8ec" stroke-dasharray="3 3"/>
+            <text class="axis" x="110" y="10">V1.8</text>
+            <polyline fill="none" stroke="#0f6e56" stroke-width="2.2"
+              points="120,22 250,30"/>
+            <line x1="40" y1="31" x2="320" y2="31" stroke="#9aa8a0" stroke-dasharray="4 3"/>
+            <circle cx="120" cy="22" r="3.2" fill="#0f6e56"/>
+            <circle cx="250" cy="30" r="3.2" fill="#0f6e56"/>
+            <text class="axis" x="100" y="94">Nov 2026</text>
+            <text class="axis" x="232" y="94">Dec 2026</text>
+          </svg>
+          <div class="legend"><span><i class="sw"></i>Automatic</span><span><i class="sw avg"></i>Avg 70%</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="note">Source: Production statistics team view · <a href="https://vinayvarghese-livspace.github.io/3d-playground/stats/index.html" target="_blank" rel="noopener">/stats/</a></p>
+  </section>
+
+  <!-- 9 -->
+  <section class="slide" data-slide>
     <p class="eyebrow">Live today</p>
     <h1>What’s live · Beta V2.4</h1>
     <ul class="clean">
@@ -563,7 +753,8 @@
     <p class="note">
       <a href="https://vinayvarghese-livspace.github.io/3d-playground/" target="_blank" rel="noopener">Playground</a> ·
       <a href="https://vinayvarghese-livspace.github.io/3d-playground/presentation/" target="_blank" rel="noopener">Presentation</a> ·
-      <a href="https://vinayvarghese-livspace.github.io/3d-playground/human-ref/" target="_blank" rel="noopener">Human Scale</a>
+      <a href="https://vinayvarghese-livspace.github.io/3d-playground/human-ref/" target="_blank" rel="noopener">Human Scale</a> ·
+      <a href="https://vinayvarghese-livspace.github.io/3d-playground/stats/index.html" target="_blank" rel="noopener">Team stats</a>
     </p>
   </section>
 
