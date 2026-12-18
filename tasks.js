@@ -20518,7 +20518,16 @@
         return { kind: 'export-fill', highlight: approvedCard.querySelector('[data-ws-drop="approved-upscale"]') || approvedCard };
       }
 
+      function hhDimensionDropShot(shot) {
+        return isDimensionShot(shot) && !isHumanRefWorkbenchShot(shot);
+      }
+
       if (mode === 'primary') {
+        // HH Product Dimension uses the M-DIM editor. Primary used to ignore that drop.
+        const mdimBaseP = el.closest('[data-ws-drop="mdim-base"]');
+        if (mdimBaseP) {
+          return { kind: 'mdim-base', shotIndex: state.workspaceShot || 0, highlight: mdimBaseP };
+        }
         const a1 = el.closest('[data-ws-drop="primary-a1"]');
         if (a1) return { kind: 'primary-a1', shotIndex: state.workspaceShot || 0, highlight: a1 };
         const a2 = el.closest('[data-ws-drop="primary-a2"]');
@@ -20536,9 +20545,21 @@
         }
         const shotBtnP = el.closest('[data-ws-drop-shot]');
         if (shotBtnP && shotBtnP.getAttribute('data-ws-drop-shot') !== '') {
+          const dropShotIdx = Number(shotBtnP.getAttribute('data-ws-drop-shot')) || 0;
+          const taskDrop = taskByEan(state.workspace.ean);
+          const shotsDrop = shotListFor(taskDrop || {});
+          if (hhDimensionDropShot(shotsDrop[dropShotIdx])) {
+            return {
+              kind: 'mdim-base',
+              shotIndex: dropShotIdx,
+              highlight: shotBtnP,
+              switchShot: true,
+              keepDriveIndex: true
+            };
+          }
           return {
             kind: 'inputs',
-            shotIndex: Number(shotBtnP.getAttribute('data-ws-drop-shot')) || 0,
+            shotIndex: dropShotIdx,
             highlight: shotBtnP,
             switchShot: true,
             keepDriveIndex: true
@@ -20547,7 +20568,15 @@
         const inputsP = el.closest('[data-ws-drop="inputs"]');
         if (inputsP) return { kind: 'inputs', shotIndex: state.workspaceShot || 0, highlight: inputsP };
         const railP = el.closest('[data-ws-drop="rail"]');
-        if (railP) return { kind: 'inputs', shotIndex: state.workspaceShot || 0, highlight: railP };
+        if (railP) {
+          const cur = state.workspaceShot || 0;
+          const taskRail = taskByEan(state.workspace.ean);
+          const shotsRail = shotListFor(taskRail || {});
+          if (hhDimensionDropShot(shotsRail[cur])) {
+            return { kind: 'mdim-base', shotIndex: cur, highlight: railP };
+          }
+          return { kind: 'inputs', shotIndex: cur, highlight: railP };
+        }
         return null;
       }
       const mdimBase = el.closest('[data-ws-drop="mdim-base"]');
