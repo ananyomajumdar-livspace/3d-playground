@@ -35,7 +35,7 @@ if errorlevel 1 (
 if not exist "answerly.js" (
   echo  [FAIL] answerly.js is missing — this install is too old for Product Replacement.
   echo         Download the latest 3d-playground.zip and run Setup.bat again.
-  echo         https://vinayvarghese-livspace.github.io/3d-playground/dist/3d-playground.zip
+  echo         https://ananyomajumdar-livspace.github.io/3d-playground/dist/3d-playground.zip
   pause
   exit /b 1
 )
@@ -74,15 +74,15 @@ echo.
 echo  Optional check in browser:
 echo    http://127.0.0.1:5175/answerly/health
 echo  Then open Preview and paste your Answerly token.
-echo    https://vinayvarghese-livspace.github.io/3d-playground/preview.html
+echo    https://ananyomajumdar-livspace.github.io/3d-playground/preview.html
 echo.
 set "CHROME=C:\Program Files\Google\Chrome\Application\chrome.exe"
 if not exist "%CHROME%" set "CHROME=%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe"
 if exist "%CHROME%" (
   start "" "%CHROME%" "http://127.0.0.1:5175/answerly/health"
-  start "" "%CHROME%" "https://vinayvarghese-livspace.github.io/3d-playground/preview.html"
+  start "" "%CHROME%" "https://ananyomajumdar-livspace.github.io/3d-playground/preview.html"
 ) else (
-  start "" "https://vinayvarghese-livspace.github.io/3d-playground/preview.html"
+  start "" "https://ananyomajumdar-livspace.github.io/3d-playground/preview.html"
 )
 echo  Done. This window can close.
 timeout /t 20 >nul

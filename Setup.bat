@@ -4,7 +4,7 @@ title 3D Playground - AI upscale setup
 rem Install folder: an existing install first, else D:\3d-playground on a local writable D drive, else the user folder.
 set "HOME_DIR=%USERPROFILE%\3d-playground"
 for /f "usebackq delims=" %%p in (`powershell -NoProfile -Command "$d='D:\3d-playground'; $u=Join-Path $env:USERPROFILE '3d-playground'; if (Test-Path ($d+'\firefly-upscaler\server.js')) { $d } elseif (Test-Path ($u+'\firefly-upscaler\server.js')) { $u } else { try { $i=[IO.DriveInfo]::new('D'); if (-not ($i.IsReady -and $i.DriveType -eq 'Fixed')) { throw 'no D' }; $null=New-Item -ItemType Directory $d -Force -ErrorAction Stop; $t=$d+'\.write-test'; Set-Content $t 'x' -ErrorAction Stop; Remove-Item $t; $d } catch { $u } }"`) do set "HOME_DIR=%%p"
-set "PAGE=https://vinayvarghese-livspace.github.io/3d-playground/index.html?setup=1"
+set "PAGE=https://ananyomajumdar-livspace.github.io/3d-playground/index.html?setup=1"
 
 if not "%~1"=="copied" (
   echo.
@@ -36,7 +36,7 @@ if not exist "answerly.js" (
   echo.
   echo  [FAIL] answerly.js missing after copy. The zip is too old or incomplete.
   echo  Download again:
-  echo  https://vinayvarghese-livspace.github.io/3d-playground/dist/3d-playground.zip
+  echo  https://ananyomajumdar-livspace.github.io/3d-playground/dist/3d-playground.zip
   pause
   exit /b 1
 )

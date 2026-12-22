@@ -3,7 +3,7 @@
 API-only Apps Script for the **Presentation Board**.  
 UI lives in `presentation/` and is hosted with **3D Playground** on GitHub Pages:
 
-https://vinayvarghese-livspace.github.io/3d-playground/presentation/
+https://ananyomajumdar-livspace.github.io/3d-playground/presentation/
 
 **Not** part of HH Multi Sheet Reader or MTS Furniture reader.
 

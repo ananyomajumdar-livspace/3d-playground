@@ -1,7 +1,7 @@
 /**
  * Apps Script web app /exec URL (dashboard/apps-script-presentation).
  * UI is hosted with 3D Playground on GitHub Pages:
- *   https://vinayvarghese-livspace.github.io/3d-playground/presentation/
+ *   https://ananyomajumdar-livspace.github.io/3d-playground/presentation/
  * Redeploy Code.gs only when the backend changes.
  */
 var PRESENTATION_FEED_URL =

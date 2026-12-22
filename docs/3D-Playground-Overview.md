@@ -1,10 +1,10 @@
 # 3D Playground: Overview
 
-**Live link (Beta V2.0):** https://vinayvarghese-livspace.github.io/3d-playground/ (or `#renamer` / `#available` / `#my`)
-**Source code:** https://github.com/vinayvarghese-livspace/3d-playground
+**Live link (Beta V2.0):** https://ananyomajumdar-livspace.github.io/3d-playground/ (or `#renamer` / `#available` / `#my`)
+**Source code:** https://github.com/ananyomajumdar-livspace/3d-playground
 **Current version:** Beta V2.0 on `index.html` — Renamer, Tasks (HH + SF + MTS), Product Replacement (incl. M-DIM), Statistics from Settings.
 
-**Additional inclusion — Presentation board:** https://vinayvarghese-livspace.github.io/3d-playground/presentation/
+**Additional inclusion — Presentation board:** https://ananyomajumdar-livspace.github.io/3d-playground/presentation/
 
 ---
 
@@ -88,7 +88,7 @@ Opens **Production statistics** in a new tab (`/stats/`). Shows the signed-in au
 
 ## Additional inclusion: Presentation board
 
-**Live link:** https://vinayvarghese-livspace.github.io/3d-playground/presentation/
+**Live link:** https://ananyomajumdar-livspace.github.io/3d-playground/presentation/
 
 A separate page on the same GitHub Pages site (not a Playground nav tab). Sheet-driven **PDP reference UI** for browsing and presenting product image sequences by sub-category.
 
@@ -196,7 +196,7 @@ Hash routes: `#renamer`, `#available`, `#my`. Catalog preference (`HH` / `MTS`) 
 
 ### How the link and required pieces reach each user
 
-**Everyone:** https://vinayvarghese-livspace.github.io/3d-playground/ — Google sign-in for sheet feeds; enter author name.
+**Everyone:** https://ananyomajumdar-livspace.github.io/3d-playground/ — Google sign-in for sheet feeds; enter author name.
 
 **Product Replacement:** Settings → Setup → zip → **Setup Answerly.bat** → Answerly token → Connect bridge. Allow Chrome local access if asked.
 
