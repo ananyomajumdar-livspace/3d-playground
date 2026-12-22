@@ -5,6 +5,7 @@
   const UPSCALE_KEY = 'imageRenamer.upscaleOn';
   const UPSCALE_URL = 'http://127.0.0.1:5175';
   const ANSWERLY_TOKEN_KEY = 'playground3d.answerly.token';
+  const ANSWERLY_TOKEN_EXP_KEY = 'playground3d.answerly.tokenExp';
   const ANSWERLY_SIZE_KEY = 'playground3d.replace.imageSize';
   const ANSWERLY_THINKING_KEY = 'playground3d.replace.thinkingLevel';
   const THINKING_OPTIONS = ['minimal', 'medium', 'high'];
@@ -71,8 +72,8 @@
     return /preview\.html$/i.test(typeof location !== 'undefined' ? location.pathname : '');
   }
   const APP_VERSION = isPreviewApp() ? 'Preview V2.4' : 'Beta V2.4';
-  // Setup (bridge) version this page expects. Preview is 2.4; Beta stays on 2.3.1 until promoted.
-  const REQUIRED_SETUP_VERSION = '2.4';
+  // Setup (bridge) version this page expects. 2.5: accepts Answerly's opaque "ans_" access tokens (Dec 2026).
+  const REQUIRED_SETUP_VERSION = '2.5';
   /** Prompt DB / tracker catalog tag: HH (Shoot Tracker - HH) or MTS (MTS Furniture). */
   function catalogTag(taskOrCatalog) {
     if (taskOrCatalog && typeof taskOrCatalog === 'object') {
@@ -5993,7 +5994,22 @@
       return 'Cannot reach the Answerly bridge at ' + UPSCALE_URL +
         '. Confirm Connect bridge / start-answerly (or full Start Firefly). If Chrome blocked local network access, Allow it for this site, then reload.';
     }
+    // Bridges before setup 2.5 reject Answerly's new "ans_" tokens with this message.
+    if (/Not a JWT accessToken/i.test(msg)) {
+      return 'Your local setup is too old for Answerly\'s new token format. Download the latest setup (Settings → Setup), ' +
+        'run Setup Answerly.bat (or Setup.bat), then paste the token again.';
+    }
     return msg || 'Request failed';
+  }
+
+  // Saves the token as before; "ans_" tokens cannot carry their expiry, so it is kept under its own key.
+  function saveAnswerlyToken(extracted) {
+    localStorage.setItem(ANSWERLY_TOKEN_KEY, extracted.token);
+    if (extracted.exp && !decodeJwtExpClient(extracted.token)) {
+      localStorage.setItem(ANSWERLY_TOKEN_EXP_KEY, String(extracted.exp));
+    } else {
+      localStorage.removeItem(ANSWERLY_TOKEN_EXP_KEY);
+    }
   }
 
   function isStaleBridgeError(text) {
@@ -6080,9 +6096,25 @@
     return 'is-ok';
   }
 
-  // Accepts raw JWT, or full /api/auth/session JSON (extracts accessToken).
-  function extractAnswerlyAccessToken(raw) {
+  // Answerly access tokens: the old JWT ("eyJ…", expiry inside) or the opaque "ans_…" key (Dec 2026),
+  // whose expiry comes only from accessTokenExpiresAt in the /api/auth/session JSON.
+  const ANSWERLY_JWT_RE = /^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/;
+  const ANSWERLY_OPAQUE_RE = /^ans_[A-Za-z0-9_-]{16,}$/;
+  function isAnswerlyTokenShape(text) {
+    return ANSWERLY_JWT_RE.test(text) || ANSWERLY_OPAQUE_RE.test(text);
+  }
+  // Seconds since epoch from a number or numeric string; milliseconds are converted.
+  function toEpochSeconds(v) {
+    const n = Number(v);
+    if (!isFinite(n) || n <= 0) return null;
+    return Math.floor(n > 1e12 ? n / 1000 : n);
+  }
+
+  // Accepts a raw token (JWT or ans_), or full /api/auth/session JSON (extracts accessToken + accessTokenExpiresAt).
+  // fallbackExp: expiry saved earlier for this token (ans_ tokens re-read from localStorage).
+  function extractAnswerlyAccessToken(raw, fallbackExp) {
     let text = String(raw || '').trim();
+    let expFromJson = null;
     if (!text) return { error: 'Paste the session JSON or accessToken first.' };
     if (/^https?:\/\/answerly\.livspace\.com\/api\/auth\/session\/?$/i.test(text) ||
         /answerly\.livspace\.com\/api\/auth\/session/i.test(text) && text.indexOf('{') < 0) {
@@ -6101,19 +6133,21 @@
           return { error: 'JSON parsed, but no accessToken field was found. Copy the full /api/auth/session response.' };
         }
         text = String(token).trim();
+        const holder = [obj, obj.session, obj.data, obj.user].find((o) => o && o.accessTokenExpiresAt) || {};
+        expFromJson = toEpochSeconds(holder.accessTokenExpiresAt);
       } catch (e) {
         return { error: 'Could not parse JSON. Paste the full session response or the accessToken string only.' };
       }
     }
-    // Strip quotes if user copied "eyJ..."
+    // Strip quotes if user copied "ans_..." or "eyJ..."
     if ((text.charAt(0) === '"' && text.charAt(text.length - 1) === '"') ||
         (text.charAt(0) === "'" && text.charAt(text.length - 1) === "'")) {
       text = text.slice(1, -1).trim();
     }
-    if (!/^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/.test(text)) {
-      return { error: 'Could not find a JWT accessToken. Paste the session JSON or the accessToken value (starts with eyJ).' };
+    if (!isAnswerlyTokenShape(text)) {
+      return { error: 'Could not find an Answerly accessToken. Paste the session JSON or the accessToken value (starts with ans_).' };
     }
-    const exp = decodeJwtExpClient(text);
+    const exp = decodeJwtExpClient(text) || expFromJson || toEpochSeconds(fallbackExp);
     if (exp && exp <= Math.floor(Date.now() / 1000)) {
       return {
         error: 'This accessToken is already expired (' + new Date(exp * 1000).toLocaleString() +
@@ -6264,7 +6298,7 @@
       err.code = 'no_token';
       throw err;
     }
-    const extracted = extractAnswerlyAccessToken(saved);
+    const extracted = extractAnswerlyAccessToken(saved, localStorage.getItem(ANSWERLY_TOKEN_EXP_KEY));
     if (extracted.error) {
       const err = new Error(extracted.error);
       err.code = extracted.expired ? 'token_expired' : 'no_token';
@@ -6276,6 +6310,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           accessToken: extracted.token,
+          expiresAt: extracted.exp || undefined,
           workspaceId: '9901bfd2-4c06-4746-8d63-aa2867248f1e'
         })
       });
@@ -20923,6 +20958,7 @@
   if ($('answerly-clear')) {
     $('answerly-clear').addEventListener('click', async () => {
       localStorage.removeItem(ANSWERLY_TOKEN_KEY);
+      localStorage.removeItem(ANSWERLY_TOKEN_EXP_KEY);
       els.answerlyToken.value = '';
       try {
         await answerlyFetch('/answerly/token', { method: 'DELETE' });
@@ -20986,11 +21022,12 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             accessToken: extracted.token,
+            expiresAt: extracted.exp || undefined,
             // Force shared team workspace (not personal).
             workspaceId: '9901bfd2-4c06-4746-8d63-aa2867248f1e'
           })
         });
-        localStorage.setItem(ANSWERLY_TOKEN_KEY, extracted.token);
+        saveAnswerlyToken(extracted);
         state.answerlyToken = (saved && saved.token) || null;
         if (saved && saved.workspace) {
           state.answerlyToken = Object.assign({}, state.answerlyToken || {}, {

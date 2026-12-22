@@ -596,7 +596,8 @@ async function handle(req, res) {
         // Always resolve to Marketing Visualization Team when available (not personal).
         const token = await answerly.setTokenAndResolveWorkspace(
           body.accessToken || body.token,
-          body.workspaceId || cfg.answerlyWorkspaceId || answerly.DEFAULT_WORKSPACE
+          body.workspaceId || cfg.answerlyWorkspaceId || answerly.DEFAULT_WORKSPACE,
+          body.expiresAt || body.accessTokenExpiresAt
         );
         return sendJson(res, 200, { ok: true, token, workspace: answerly.workspaceInfo() });
       } catch (err) {

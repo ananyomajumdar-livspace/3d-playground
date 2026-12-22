@@ -71,6 +71,7 @@ let state = {
   workspaceId: DEFAULT_WORKSPACE,
   workspaceName: 'Marketing Visualization Team',
   workspaceKind: 'team',
+  tokenExp: null, // seconds; for ans_ tokens, which carry no expiry of their own
   savedAt: 0
 };
 
@@ -84,6 +85,7 @@ function loadTokenFile() {
       state.workspaceName = raw.workspaceName || state.workspaceName;
       state.workspaceKind = raw.workspaceKind || state.workspaceKind;
       state.savedAt = raw.savedAt || Date.now();
+      state.tokenExp = toEpochSeconds(raw.tokenExp);
     }
   } catch (_) {}
 }
@@ -98,6 +100,7 @@ function saveTokenFile() {
           workspaceId: state.workspaceId,
           workspaceName: state.workspaceName,
           workspaceKind: state.workspaceKind,
+          tokenExp: state.tokenExp,
           savedAt: state.savedAt
         },
         null,
@@ -115,6 +118,21 @@ setTimeout(() => {
   if (!state.accessToken) return;
   setTokenAndResolveWorkspace(state.accessToken, state.workspaceId || DEFAULT_WORKSPACE).catch(() => {});
 }, 0);
+
+// Answerly access tokens: the old JWT ("eyJ…", expiry inside) or the opaque "ans_…" key (Dec 2026),
+// whose expiry the page sends from accessTokenExpiresAt in /api/auth/session.
+const JWT_RE = /^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/;
+const OPAQUE_RE = /^ans_[A-Za-z0-9_-]{16,}$/;
+
+function toEpochSeconds(v) {
+  const n = Number(v);
+  if (!isFinite(n) || n <= 0) return null;
+  return Math.floor(n > 1e12 ? n / 1000 : n);
+}
+
+function tokenExpiry(token) {
+  return decodeJwtExp(token) || state.tokenExp || null;
+}
 
 function decodeJwtExp(token) {
   try {
@@ -150,7 +168,7 @@ function tokenStatus() {
       workspaceKind: ws.kind
     };
   }
-  const exp = decodeJwtExp(state.accessToken);
+  const exp = tokenExpiry(state.accessToken);
   if (!exp) {
     return {
       hasToken: true,
@@ -199,13 +217,15 @@ function applyWorkspace(ws, fallbackId) {
   if (!state.workspaceName) state.workspaceName = 'Marketing Visualization Team';
 }
 
-function setToken(accessToken, workspaceId) {
+function setToken(accessToken, workspaceId, expiresAt) {
   const token = String(accessToken || '').trim();
   if (!token) throw new Error('accessToken is required');
-  if (!/^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/.test(token)) {
-    throw new Error('Not a JWT accessToken. Paste the /api/auth/session JSON (or the accessToken value), not the URL.');
+  if (!JWT_RE.test(token) && !OPAQUE_RE.test(token)) {
+    throw new Error('Not an Answerly accessToken. Paste the /api/auth/session JSON (or the accessToken value, starts with ans_), not the URL.');
   }
-  const exp = decodeJwtExp(token);
+  // No expiry sent (e.g. the boot-time re-apply of the saved token): keep the one already stored for it.
+  const exp = decodeJwtExp(token) || toEpochSeconds(expiresAt) ||
+    (token === state.accessToken ? state.tokenExp : null);
   if (exp && exp <= Math.floor(Date.now() / 1000)) {
     throw new Error(
       'This accessToken is already expired (' + new Date(exp * 1000).toLocaleString() +
@@ -213,14 +233,15 @@ function setToken(accessToken, workspaceId) {
     );
   }
   state.accessToken = token;
+  state.tokenExp = decodeJwtExp(token) ? null : exp;
   if (workspaceId) applyWorkspace(null, workspaceId);
   state.savedAt = Date.now();
   saveTokenFile();
   return tokenStatus();
 }
 
-async function setTokenAndResolveWorkspace(accessToken, workspaceId) {
-  const status = setToken(accessToken, workspaceId || DEFAULT_WORKSPACE);
+async function setTokenAndResolveWorkspace(accessToken, workspaceId, expiresAt) {
+  const status = setToken(accessToken, workspaceId || DEFAULT_WORKSPACE, expiresAt);
   try {
     const list = await listWorkspaces();
     const preferred = workspaceId
@@ -244,6 +265,7 @@ async function setTokenAndResolveWorkspace(accessToken, workspaceId) {
 
 function clearToken() {
   state.accessToken = null;
+  state.tokenExp = null;
   state.savedAt = 0;
   state.workspaceId = DEFAULT_WORKSPACE;
   state.workspaceName = 'Marketing Visualization Team';
@@ -623,7 +645,7 @@ async function fetchResultBytes(url) {
 //   2.2   GPT Image quality setting forwarded to Answerly
 //   2.3.1 GPT Image payload matches the Answerly UI (n, background, output_format)
 //   2.4   Nano Banana 3 thinking_level, Annotate mask_url fix, 12-model fallback
-const SETUP_VERSION = '2.4';
+const SETUP_VERSION = '2.5';
 
 module.exports = {
   SETUP_VERSION,

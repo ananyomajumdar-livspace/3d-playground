@@ -11,7 +11,7 @@
   const APP_VERSION = '1.0';
   const ANSWERLY_SESSION_URL = 'https://answerly.livspace.com/api/auth/session';
   const ANSWERLY_WORKSPACE_ID = '00abf543-4fc6-4b57-b7c2-84c27d0cb14d';
-  const REQUIRED_SETUP_VERSION = '1.0.1';
+  const REQUIRED_SETUP_VERSION = '1.0.2';
   const BRIDGE_BASE = (location.hostname === '127.0.0.1' || location.hostname === 'localhost') && location.port === '5175'
     ? ''
     : 'http://127.0.0.1:5175';
@@ -619,7 +619,9 @@ The final result must be identical to the original wherever image content alread
           || (obj.session && (obj.session.accessToken || obj.session.access_token))
           || (obj.data && (obj.data.accessToken || obj.data.access_token));
         if (!token) return { error: 'JSON parsed, but no accessToken field was found.' };
-        return { token: String(token).trim() };
+        // New opaque "ans_" tokens carry no expiry; the session JSON gives it as accessTokenExpiresAt.
+        const holder = [obj, obj.session, obj.data, obj.user].find((o) => o && o.accessTokenExpiresAt) || {};
+        return { token: String(token).trim(), exp: holder.accessTokenExpiresAt || null };
       } catch (_) {
         return { error: 'Could not parse JSON. Copy the entire /api/auth/session page.' };
       }
@@ -1188,6 +1190,7 @@ The final result must be identical to the original wherever image content alread
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           accessToken: extracted.token,
+          expiresAt: extracted.exp || undefined,
           workspaceId: ANSWERLY_WORKSPACE_ID
         })
       });
